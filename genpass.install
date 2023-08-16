@@ -17,4 +17,3 @@ function genpass_update_8001(&$sandbox) {
   $genpass_configuration->clear('genpass_entropy');
   $genpass_configuration->save(TRUE);
 }
-

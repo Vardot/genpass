@@ -5,7 +5,6 @@
  * Contains genpass.module.
  */
 
-use Drupal\Component\Utility\Crypt;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Render\BubbleableMetadata;
 use Drupal\genpass\GenpassInterface;
@@ -77,12 +76,12 @@ function genpass_password($length = 16) {
   // Note that the number 0 and the letter 'O' have been removed to avoid
   // confusion between the two. The same is true of 'I', 1, and 'l'. The
   // symbols ` and | are likewise excluded.
-  $character_sets = array(
+  $character_sets = [
     'lower_letters' => 'abcdefghijkmnopqrstuvwxyz',
     'upper_letters' => 'ABCDEFGHJKLMNPQRSTUVWXYZ',
     'digits' => '23456789',
     'special' => '!"#$%&\'()*+,-./:;<=>?@[\]^_{}~',
-  );
+  ];
 
   // Allow another module to alter the character sets before they are used to
   // generate a password. Do sanity checks on the altered characters sets.

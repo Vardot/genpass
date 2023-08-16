@@ -4,14 +4,17 @@
  * @file
  * Hooks related to genpass module and password generation.
  */
+
 /**
  * @addtogroup hooks
  * @{
  */
+
 /**
  * Generate a password of a given length and retur it.
  *
- * @param integer   The length of the password to return.
+ * @param int $length
+ *   The length of the password to return.
  *
  * @see \Drupal\Core\Password\DefaultPasswordGenerator::generate()
  */
@@ -30,7 +33,7 @@ function hook_password($length) {
  *   In the event that the character set is too small to be used. Minimum size
  *   is the length of the password.
  */
-function hook_genpass_character_sets_alter(&$character_sets) {
+function hook_genpass_character_sets_alter(array &$character_sets) {
 
   // Add the similar characters back in to annoy users.
   $character_sets['annoyingly_similar'] .= '`|I1l0O';
