@@ -10,6 +10,25 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Render\BubbleableMetadata;
 use Drupal\genpass\GenpassInterface;
 use Drupal\genpass\InvalidCharacterSetsException;
+use Drupal\Core\Routing\RouteMatchInterface;
+
+/**
+ * Implements hook_help().
+ */
+function genpass_help($route_name, RouteMatchInterface $route_match) {
+  $output = '';
+  switch ($route_name) {
+    case 'help.page.genpass':
+      $output .= '<h3>' . t('About GenPass') . '</h3>';
+      $output .= '<p>' . t('The GenPass module provides a tool for generating strong and secure passwords. It can be used to generate random passwords with customizable settings, such as password length and character types.') . '</p>';
+      $output .= '<h3>' . t('Generating Passwords') . '</h3>';
+      $output .= '<p>' . t('To generate a password with GenPass, navigate to the password generation form provided by the module. Choose the desired settings, such as password length and character types, and click the "Generate Password" button.') . '</p>';
+      $output .= '<h3>' . t('Using Generated Passwords') . '</h3>';
+      $output .= '<p>' . t('The generated password can be copied to the clipboard or directly inserted into a password field by clicking the corresponding buttons provided by the module.') . '</p>';
+      break;
+  }
+  return $output;
+}
 
 /**
  * Implements hook_page_attachments().
