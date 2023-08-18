@@ -175,11 +175,14 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
       ];
 
       $form['genpass_config']['genpass_length'] = [
-        '#type' => 'textfield',
+        '#type' => 'number',
         '#title' => t('Generated password length'),
         '#default_value' => $settings->get('genpass_length'),
         '#size' => 2,
         '#maxlength' => 2,
+        '#min' => 5,
+        '#max' => 32,
+        '#step' => 1,
         '#description' => t('Set the length of generated passwords here. Allowed range: 5 to 32.'),
       ];
 
