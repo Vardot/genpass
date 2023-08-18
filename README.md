@@ -31,4 +31,3 @@ information, see
 - Install Generate Password module as normally.
 - After install, goto `Admin > Configuration > People > Account settings`
 - Configure required settings under "Generate Password"
-
