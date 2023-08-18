@@ -7,9 +7,10 @@
 
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Render\BubbleableMetadata;
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\genpass\GenpassInterface;
 use Drupal\genpass\InvalidCharacterSetsException;
-use Drupal\Core\Routing\RouteMatchInterface;
 
 /**
  * Implements hook_help().
@@ -18,12 +19,12 @@ function genpass_help($route_name, RouteMatchInterface $route_match) {
   $output = '';
   switch ($route_name) {
     case 'help.page.genpass':
-      $output .= '<h3>' . t('About GenPass') . '</h3>';
-      $output .= '<p>' . t('The GenPass module provides a tool for generating strong and secure passwords. It can be used to generate random passwords with customizable settings, such as password length and character types.') . '</p>';
-      $output .= '<h3>' . t('Generating Passwords') . '</h3>';
-      $output .= '<p>' . t('To generate a password with GenPass, navigate to the password generation form provided by the module. Choose the desired settings, such as password length and character types, and click the "Generate Password" button.') . '</p>';
-      $output .= '<h3>' . t('Using Generated Passwords') . '</h3>';
-      $output .= '<p>' . t('The generated password can be copied to the clipboard or directly inserted into a password field by clicking the corresponding buttons provided by the module.') . '</p>';
+      $output .= '<h3>' . new TranslatableMarkup('About GenPass') . '</h3>';
+      $output .= '<p>' . new TranslatableMarkup('The GenPass module provides a tool for generating strong and secure passwords. It can be used to generate random passwords with customizable settings, such as password length and character types.') . '</p>';
+      $output .= '<h3>' . new TranslatableMarkup('Generating Passwords') . '</h3>';
+      $output .= '<p>' . new TranslatableMarkup('To generate a password with GenPass, navigate to the password generation form provided by the module. Choose the desired settings, such as password length and character types, and click the "Generate Password" button.') . '</p>';
+      $output .= '<h3>' . new TranslatableMarkup('Using Generated Passwords') . '</h3>';
+      $output .= '<p>' . new TranslatableMarkup('The generated password can be copied to the clipboard or directly inserted into a password field by clicking the corresponding buttons provided by the module.') . '</p>';
       break;
   }
   return $output;
@@ -142,7 +143,7 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
     case 'user_admin_settings':
       $form['genpass_config'] = [
         '#type' => 'details',
-        '#title' => t('Generate Password'),
+        '#title' => new TranslatableMarkup('Generate Password'),
         '#open' => TRUE,
         '#weight' => 5,
       ];
@@ -153,37 +154,37 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
 
       $form['genpass_config']['genpass_mode'] = [
         '#type' => 'radios',
-        '#title' => t('Password handling'),
+        '#title' => new TranslatableMarkup('Password handling'),
         '#default_value' => $settings->get('genpass_mode'),
         '#options' => [
-          GenpassInterface::PASSWORD_REQUIRED => t('Users <strong>must</strong> enter a password on registration. This is disabled if e-mail verification is enabled above.'),
-          GenpassInterface::PASSWORD_OPTIONAL => t('Users <strong>may</strong> enter a password on registration. If left empty, a random password will be generated. This always applies when an administer is creating the account.'),
-          GenpassInterface::PASSWORD_RESTRICTED => t('Users <strong>cannot</strong> enter a password on registration; a random password will be generated. This always applies for the regular user registration form if e-mail verification is enabled above.'),
+          GenpassInterface::PASSWORD_REQUIRED => new TranslatableMarkup('Users <strong>must</strong> enter a password on registration. This is disabled if e-mail verification is enabled above.'),
+          GenpassInterface::PASSWORD_OPTIONAL => new TranslatableMarkup('Users <strong>may</strong> enter a password on registration. If left empty, a random password will be generated. This always applies when an administer is creating the account.'),
+          GenpassInterface::PASSWORD_RESTRICTED => new TranslatableMarkup('Users <strong>cannot</strong> enter a password on registration; a random password will be generated. This always applies for the regular user registration form if e-mail verification is enabled above.'),
         ],
-        '#description' => t('Choose a password handling mode for new users.'),
+        '#description' => new TranslatableMarkup('Choose a password handling mode for new users.'),
       ];
 
       $form['genpass_config']['genpass_admin_mode'] = [
         '#type' => 'radios',
-        '#title' => t('Admin password setting'),
+        '#title' => new TranslatableMarkup('Admin password setting'),
         '#default_value' => $settings->get('genpass_admin_mode'),
         '#options' => [
-          GenpassInterface::PASSWORD_ADMIN_SHOW => t('Admins <strong>may</strong> set a password when creating or editing an account.'),
-          GenpassInterface::PASSWORD_ADMIN_HIDE => t('Admins <strong>cannot</strong> set a password when creating or editing an account.'),
+          GenpassInterface::PASSWORD_ADMIN_SHOW => new TranslatableMarkup('Admins <strong>may</strong> set a password when creating or editing an account.'),
+          GenpassInterface::PASSWORD_ADMIN_HIDE => new TranslatableMarkup('Admins <strong>cannot</strong> set a password when creating or editing an account.'),
         ],
-        '#description' => t('Choose whether admins can set passwords.'),
+        '#description' => new TranslatableMarkup('Choose whether admins can set passwords.'),
       ];
 
       $form['genpass_config']['genpass_length'] = [
         '#type' => 'number',
-        '#title' => t('Generated password length'),
+        '#title' => new TranslatableMarkup('Generated password length'),
         '#default_value' => $settings->get('genpass_length'),
         '#size' => 2,
         '#maxlength' => 2,
         '#min' => 5,
         '#max' => 32,
         '#step' => 1,
-        '#description' => t('Set the length of generated passwords here. Allowed range: 5 to 32.'),
+        '#description' => new TranslatableMarkup('Set the length of generated passwords here. Allowed range: 5 to 32.'),
       ];
 
       // Provide a selection mechanism to choose the preferred algorithm for
@@ -191,26 +192,26 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
       // displayed here.
       $form['genpass_config']['genpass_algorithm'] = [
         '#type' => 'radios',
-        '#title' => t('Password generation algorithm'),
+        '#title' => new TranslatableMarkup('Password generation algorithm'),
         '#default_value' => genpass_algorithm_module(),
         '#options' => genpass_add_samples(
           genpass_algorithm_modules(),
           $settings->get('genpass_length')
         ),
-        '#description' => t('If third party modules define a password generation algorithm, you can select which one this module will use.'),
+        '#description' => new TranslatableMarkup('If third party modules define a password generation algorithm, you can select which one this module will use.'),
       ];
 
       $form['genpass_config']['genpass_display'] = [
         '#type' => 'radios',
-        '#title' => t('Generated password display'),
+        '#title' => new TranslatableMarkup('Generated password display'),
         '#default_value' => $settings->get('genpass_display'),
         '#options' => [
-          GenpassInterface::PASSWORD_DISPLAY_NONE => t('Do not display.'),
-          GenpassInterface::PASSWORD_DISPLAY_ADMIN => t('Display when site administrators create new user accounts.'),
-          GenpassInterface::PASSWORD_DISPLAY_USER => t('Display when users create their own accounts.'),
-          GenpassInterface::PASSWORD_DISPLAY_BOTH => t('Display to both site administrators and users.'),
+          GenpassInterface::PASSWORD_DISPLAY_NONE => new TranslatableMarkup('Do not display.'),
+          GenpassInterface::PASSWORD_DISPLAY_ADMIN => new TranslatableMarkup('Display when site administrators create new user accounts.'),
+          GenpassInterface::PASSWORD_DISPLAY_USER => new TranslatableMarkup('Display when users create their own accounts.'),
+          GenpassInterface::PASSWORD_DISPLAY_BOTH => new TranslatableMarkup('Display to both site administrators and users.'),
         ],
-        '#description' => t('Whether or not the generated password should display after a user account is created.'),
+        '#description' => new TranslatableMarkup('Whether or not the generated password should display after a user account is created.'),
       ];
 
       $form['#validate'][] = 'genpass_user_admin_settings_validate';
@@ -231,7 +232,7 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
 
         // Help avoid obvious consequence of password being optional.
         $notify_item =& _genpass_get_form_item($form, 'notify');
-        $notify_item['#description'] = t('This is recommended when auto-generating the password; otherwise, neither you nor the new user will know the password.');
+        $notify_item['#description'] = new TranslatableMarkup('This is recommended when auto-generating the password; otherwise, neither you nor the new user will know the password.');
       }
       else {
         $mode = $settings->get('genpass_mode');
@@ -248,9 +249,11 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
         // If password is optional, don't require it, and give the user an
         // indication of what will happen if left blank.
         case GenpassInterface::PASSWORD_OPTIONAL:
+          $pass_item['#description'] = implode(' ', [
+            $pass_item['#description'] ?? '',
+            new TranslatableMarkup('If left blank, a password will be generated for you.'),
+          ]);
           $pass_item['#required'] = FALSE;
-          $pass_item['#description'] = (empty($pass_item['#description']) ? '' :
-            $pass_item['#description'] . ' ') . t('If left blank, a password will be generated for you.');
           break;
 
         // If password is restricted, remove access.
@@ -304,7 +307,10 @@ function genpass_user_admin_settings_validate($form, FormStateInterface &$form_s
   // Validate length of password.
   $length = $form_state->getValue('genpass_length');
   if (!is_numeric($length) || $length < 5 || $length > 32) {
-    $form_state->setErrorByName('genpass_length', t('The length of a generated password must be between 5 and 32.'));
+    $form_state->setErrorByName(
+      'genpass_length',
+      new TranslatableMarkup('The length of a generated password must be between 5 and 32.')
+    );
     return;
   }
 
@@ -345,21 +351,21 @@ function genpass_register_validate($form, FormStateInterface &$form_state) {
 
     // Administrator created the user.
     if (\Drupal::routeMatch()->getRouteName() == 'user.admin_create') {
-      $messages[] = t('Since you did not provide a password, it was generated automatically for this account.');
+      $messages[] = new TranslatableMarkup('Since you did not provide a password, it was generated automatically for this account.');
       if ($is_admin_or_both) {
-        $messages[] = t('The password is: <strong class="genpass-password">@password</strong>', ['@password' => $pass]);
+        $messages[] = new TranslatableMarkup('The password is: <strong class="genpass-password">@password</strong>', ['@password' => $pass]);
       }
     }
     // Optional - User did not provide password, so it was generated.
     elseif ($genpass_mode == GenpassInterface::PASSWORD_OPTIONAL) {
-      $messages[] = t('Since you did not provide a password, it was generated for you.');
+      $messages[] = new TranslatableMarkup('Since you did not provide a password, it was generated for you.');
       if ($is_user_or_both) {
-        $messages[] = t('Your password is: <strong class="genpass-password">@password</strong>', ['@password' => $pass]);
+        $messages[] = new TranslatableMarkup('Your password is: <strong class="genpass-password">@password</strong>', ['@password' => $pass]);
       }
     }
     // Restricted - User was forced to receive a generated password.
     elseif ($genpass_mode == GenpassInterface::PASSWORD_RESTRICTED && $is_user_or_both) {
-      $messages[] = t('The following password was generated for you: <strong class="genpass-password">@password</strong>', ['@password' => $pass]);
+      $messages[] = new TranslatableMarkup('The following password was generated for you: <strong class="genpass-password">@password</strong>', ['@password' => $pass]);
     }
 
     if (!empty($messages)) {
@@ -416,7 +422,7 @@ function genpass_algorithm_module() {
 function genpass_add_samples($array, $length) {
   $return = [];
   foreach ($array as $module => $name) {
-    $return[$module] = t(
+    $return[$module] = new TranslatableMarkup(
       '@module_machine_name (examples: <em>@password_eg1</em>, <em>@password_eg2</em>)', [
         '@module_machine_name' => $module,
         '@password_eg1' => Drupal::moduleHandler()->invoke($module, 'password', [$length]),
@@ -432,8 +438,8 @@ function genpass_add_samples($array, $length) {
  */
 function genpass_token_info() {
   $info['tokens']['user']['password'] = [
-    'name' => t('User password'),
-    'description' => t('Provides user password. May be used only during registration.'),
+    'name' => new TranslatableMarkup('User password'),
+    'description' => new TranslatableMarkup('Provides user password. May be used only during registration.'),
   ];
   return $info;
 }
@@ -451,8 +457,8 @@ function genpass_tokens($type, $tokens, array $data, array $options, BubbleableM
         $replacements['[account:password]'] = $data['user']->password;
       }
       elseif (isset($data['user']) && !isset($data['user']->password)) {
-        $replacements['[user:password]'] = t('Your password');
-        $replacements['[account:password]'] = t('Your password');
+        $replacements['[user:password]'] = new TranslatableMarkup('Your password');
+        $replacements['[account:password]'] = new TranslatableMarkup('Your password');
       }
     }
   }
