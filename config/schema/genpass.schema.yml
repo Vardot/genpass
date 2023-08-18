@@ -8,6 +8,8 @@ genpass.settings:
       type: string
     genpass_mode:
       type: integer
+    genpass_admin_mode:
+      type: integer
     genpass_display:
       type: integer
 

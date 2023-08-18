@@ -86,4 +86,39 @@ class GenpassTest extends BrowserTestBase {
 
   }
 
+  /**
+   * Test Generate Password hide password field functionality.
+   */
+  public function testGenpassHidePasswordField() {
+
+    // Allow admins to set passwords.
+    $this->drupalGet('admin/config/people/accounts');
+    $this->assertSession()->pageTextContains($this->t('Admin password setting'));
+
+    $this->getSession()->getPage()->selectFieldOption('genpass_admin_mode', '1');
+    $this->getSession()->getPage()->pressButton($this->t('Save configuration'));
+
+    $this->assertSession()->pageTextContains($this->t('The configuration options have been saved.'));
+
+    // Create the test_authenticated user.
+    $this->drupalGet('admin/people/create');
+    $this->assertSession()->pageTextContains($this->t('Provide a password for the new account in both fields.'));
+
+    // Disallow admins to set passwords.
+    $this->drupalGet('admin/config/people/accounts');
+    $this->getSession()->getPage()->selectFieldOption('genpass_admin_mode', '2');
+    $this->getSession()->getPage()->pressButton($this->t('Save configuration'));
+    $this->assertSession()->pageTextContains($this->t('The configuration options have been saved.'));
+
+    // Create the test_authenticated user.
+    $this->drupalGet('admin/people/create');
+    $this->assertSession()->pageTextNotContains($this->t('Provide a password for the new account in both fields.'));
+    $this->getSession()->getPage()->fillField('mail', 'authenticated.test@drupal.org');
+    $this->getSession()->getPage()->fillField('Username', 'test_authenticated');
+    $this->getSession()->getPage()->pressButton('Create new account');
+    $this->assertSession()->pageTextContains($this->t('Since you did not provide a password, it was generated automatically for this account.'));
+    $this->assertSession()->pageTextContains($this->t('Created a new user account for test_authenticated. No email has been sent.'));
+
+  }
+
 }
