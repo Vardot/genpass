@@ -217,6 +217,13 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
     // User registration form at admin/people/create.
     case 'user_register_form':
 
+      // The pass form item must exist for genpass to operate. This can happen
+      // when "Require email verification when a visitor creates an account" is
+      // enabled in account settings.
+      $pass_item =& _genpass_get_form_item($form, 'pass');
+      if (empty($pass_item))
+        break;
+
       $settings = \Drupal::config('genpass.settings');
 
       // Add validation function, where password may get set.
@@ -228,8 +235,12 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
 
         // Help avoid obvious consequence of password being optional.
         $notify_item =& _genpass_get_form_item($form, 'notify');
-        $notify_item['#description'] = new TranslatableMarkup('This is recommended when auto-generating the password; otherwise, neither you nor the new user will know the password.');
+        if (!empty($notify_item)) {
+          $notify_item['#description'] = new TranslatableMarkup('This is recommended when auto-generating the password; otherwise, neither you nor the new user will know the password.');
+        }
       }
+
+      // Normal user registration mode.
       else {
         $mode = $settings->get('genpass_mode');
       }
@@ -240,7 +251,6 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
         '#value' => $mode,
       ];
 
-      $pass_item =& _genpass_get_form_item($form, 'pass');
       switch ($mode) {
         // If password is optional, don't require it, and give the user an
         // indication of what will happen if left blank.
