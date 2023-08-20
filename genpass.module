@@ -384,11 +384,24 @@ function genpass_algorithm_modules() {
   // Fetch a list of all modules which implement the password generation hook.
   // To be in this list, a module must implement a hook, and return random
   // passwords as strings.
-  $all_modules = \Drupal::moduleHandler()->getModuleList();
   $return = [];
-  foreach ($all_modules as $module_name => $module) {
-    if (\Drupal::moduleHandler()->hasImplementations('password', $module_name)) {
-      $return[$module_name] = $module_name;
+
+  // \Drupal::moduleHandler()->getImplementations() is deprecated in 9.4, but
+  // module has support back to 8.9 as drop in replacement for 1.x version.
+  // @see https://www.drupal.org/node/3000490
+  if (version_compare(\Drupal::VERSION, '9.4', '<')) {
+    // @phpstan-ignore-next-line
+    foreach (\Drupal::moduleHandler()->getImplementations('password') as $module) {
+      $return[$module] = $module;
+    }
+  }
+  else {
+    // @see https://www.drupal.org/node/3284195 (draft)
+    $all_modules = \Drupal::moduleHandler()->getModuleList();
+    foreach ($all_modules as $module_name => $module) {
+      if (\Drupal::moduleHandler()->hasImplementations('password', $module_name)) {
+        $return[$module_name] = $module_name;
+      }
     }
   }
 
@@ -425,8 +438,8 @@ function genpass_add_samples($array, $length) {
     $return[$module] = new TranslatableMarkup(
       '@module_machine_name (examples: <em>@password_eg1</em>, <em>@password_eg2</em>)', [
         '@module_machine_name' => $module,
-        '@password_eg1' => Drupal::moduleHandler()->invoke($module, 'password', [$length]),
-        '@password_eg2' => Drupal::moduleHandler()->invoke($module, 'password', [$length]),
+        '@password_eg1' => \Drupal::moduleHandler()->invoke($module, 'password', [$length]),
+        '@password_eg2' => \Drupal::moduleHandler()->invoke($module, 'password', [$length]),
       ]
     );
   }
