@@ -71,13 +71,13 @@ function &_genpass_get_form_item(&$form, $field) {
 }
 
 /**
- * Implementation of hook_form_alter()
+ * Implements hook_form_alter().
  */
 function genpass_form_alter(&$form, $form_state, $form_id) {
 
   switch ($form_id) {
 
-    // User admin settings form at admin/config/people/accounts
+    // User admin settings form at admin/config/people/accounts.
     case 'user_admin_settings':
 
       $form['registration_cancellation']['genpass_mode'] = array(
@@ -133,23 +133,24 @@ function genpass_form_alter(&$form, $form_state, $form_id) {
       $form['registration_cancellation']['user_cancel_method']['#weight'] = 1;
       break;
 
-    // User registration form at admin/people/create
+    // User registration form at admin/people/create.
     case 'user_register_form':
       $mode = variable_get('genpass_mode', GENPASS_REQUIRED);
 
-      // Add validation function, where password may get set
+      // Add validation function, where password may get set.
       $form['#validate'][] = 'genpass_register_validate';
 
-      // Administrator is creating the user
-      if ($_GET['q'] == 'admin/people/create') {
-        // Switch to optional mode
+      // Administrator is creating the user.
+      // @see user_register_form
+      if ($form['administer_users']['#value']) {
+        // Switch to optional mode.
         $mode = GENPASS_OPTIONAL;
-        // Help avoid obvious consequence of password being optional
+        // Help avoid obvious consequence of password being optional.
         $notify_item =& _genpass_get_form_item($form, 'notify');
         $notify_item['#description'] = t('This is recommended when auto-generating the password; otherwise, neither you nor the new user will know the password.');
       }
 
-      // Pass mode to validation function
+      // Pass mode to validation function.
       $form['genpass_mode'] = array(
         '#type' => 'value',
         '#value' => $mode,
@@ -158,12 +159,13 @@ function genpass_form_alter(&$form, $form_state, $form_id) {
       $pass_item =& _genpass_get_form_item($form, 'pass');
       switch ($mode) {
         // If password is optional, don't require it, and give the user an
-        // indication of what will happen if left blank
+        // indication of what will happen if left blank.
         case GENPASS_OPTIONAL:
           $pass_item['#required'] = FALSE;
           $pass_item['#description'] = (empty($pass_item['#description']) ? '' : $pass_item['#description'] . ' ') . t('If left blank, a password will be generated for you.');
           break;
-        // If password is restricted, remove access
+
+        // If password is restricted, remove access.
         case GENPASS_RESTRICTED:
           $pass_item['#access'] = FALSE;
           $pass_item['#required'] = FALSE;
@@ -171,7 +173,6 @@ function genpass_form_alter(&$form, $form_state, $form_id) {
       }
       break;
   }
-
 }
 
 /**
@@ -197,7 +198,7 @@ function genpass_user_admin_settings_validate($form, &$form_state) {
  * User registration validation.
  */
 function genpass_register_validate($form, &$form_state) {
-  if (empty($form_state['values']['pass'])) {
+  if ($form_state['submitted'] && empty($form_state['values']['pass'])) {
     // Generate and set password.
     $pass = genpass_generate();
     $pass_item =& _genpass_get_form_item($form, 'pass');
