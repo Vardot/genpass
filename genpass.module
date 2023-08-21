@@ -10,50 +10,78 @@ define('GENPASS_DISPLAY_USER', 2);
 define('GENPASS_DISPLAY_BOTH', 3);
 
 /**
- * Defines default characters allowed for passwords.
- */
-function _GENPASS_REQUIRED_entropy() {
-  return 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!#$%&()*+,-./:;<=>?@[]^_{|}~';
-}
-
-/**
  * Generate a new password using the preferred password generation algorithm.
  *
  * @return a fresh password.
  */
 function genpass_generate() {
+  // Length for the generated password.
+  $length = variable_get('genpass_length', 12);
+
   return module_invoke(genpass_algorithm_module(), 'password');
 }
 
 /**
  * Generates random password.
  *
- * @see user_password()
+ * @param $length
+ *   The length of the password to generate.
  *
  * @return string
- *   The random string.
+ *   The random string of the given length.
+ *
+ * @throws Exception
+ *   After allowing other modules to alter the character sets, an error is
+ *   thrown if they are no longer viable for random passwords in a very
+ *   simplistic way & check.
+ *
+ * @see user_password()
  */
-function genpass_password() {
-  $pass = '';
-  $length = variable_get('genpass_length', 12);
-  $allowable_characters = variable_get('genpass_entropy', _GENPASS_REQUIRED_entropy());
+function genpass_password($length = 15) {
 
-  // Zero-based count of characters in the allowable list:
-  $len = strlen($allowable_characters) - 1;
+  // This array contains the list of allowable characters for the password.
+  // Note that the number 0 and the letter 'O' have been removed to avoid
+  // confusion between the two. The same is true of 'I', 1, and 'l'. The
+  // symbols ` and | are likewise excluded.
+  $character_sets = [
+    'lower_letters' => 'abcdefghijkmnopqrstuvwxyz',
+    'upper_letters' => 'ABCDEFGHJKLMNPQRSTUVWXYZ',
+    'digits' => '23456789',
+    'special' => '!"#$%&\'()*+,-./:;<=>?@[\]^_{}~',
+  ];
 
-  // Loop the number of times specified by $length.
-  for ($i = 0; $i < $length; $i++) {
-    do {
-      // Find a secure random number within the range needed.
-      $index = ord(drupal_random_bytes(1));
-    } while ($index > $len);
-
-    // Each iteration, pick a random character from the
-    // allowable string and append it to the password:
-    $pass .= $allowable_characters[$index];
+  // Allow another module to alter the character sets before they are used to
+  // generate a password. Do sanity checks on the altered characters sets.
+  drupal_alter('genpass_character_sets', $character_sets);
+  if (!is_array($character_sets)) {
+    throw new Exception('Characters sets altered to no longer be a keyed array of character sets.');
+  }
+  $character_sets_combined = implode('', $character_sets);
+  if (strlen($character_sets_combined) < $length) {
+    throw new Exception('Not enough source characters to generate a password.');
   }
 
-  return $pass;
+  // Always include at least 1 character of each class to ensure generated
+  // passwords meet simplistic password strength rules.
+  $password = [];
+  foreach ($character_sets as $character_set) {
+    $max = strlen($character_set) - 1;
+    $password[] = $character_set[random_int(0, $max)];
+  }
+
+  // Add remaining length as characters from any set.
+  $max = strlen($character_sets_combined) - 1;
+
+  for ($c = count($password); $c < $length; $c++) {
+    $password[] = $character_sets_combined[random_int(0, $max)];
+  }
+
+  // Shuffle the characters around to avoid the first 4 chars always being the
+  // same four character sets in order. Using shuffle() will suffice as the
+  // contents of the array are already random.
+  shuffle($password);
+
+  return implode('', $password);
 }
 
 
@@ -99,13 +127,6 @@ function genpass_form_alter(&$form, $form_state, $form_id) {
         '#maxlength' => 2,
         '#description' => t('Set the length of generated passwords here. Allowed range: 5 to 32.'),
       );
-      $form['registration_cancellation']['genpass_entropy'] = array(
-        '#type' => 'textfield',
-        '#title' => t('Generated password entropy'),
-        '#size' => 100,
-        '#default_value' => variable_get('genpass_entropy', _GENPASS_REQUIRED_entropy()),
-        '#description' => t('Give a list of possible characters for a generated password. Note that the list must contain at least X different characters where X is defined by the length you have given above.'),
-      );
       // Provide a selection mechanism to choose the preferred algorithm for
       // generating passwords. Any module which implements hook_password() is
       // displayed here.
@@ -114,7 +135,7 @@ function genpass_form_alter(&$form, $form_state, $form_id) {
         '#title' => t('Password generation algorithm'),
         '#default_value' => genpass_algorithm_module(),
         '#options' => genpass_add_samples(genpass_algorithm_modules()),
-        '#description' => t('If third party modules define a password generation algorithm, you can select which one to use. Note that algorithms other than genpass will ignore the preferred entropy and password length. The currently selected algorithm produced the password @pw.', array('@pw' => genpass_generate())),
+        '#description' => t('If third party modules define a password generation algorithm, you can select which one to use. Note that algorithms other than genpass will ignore the preferred password length. The currently selected algorithm produced the password @pw.', array('@pw' => genpass_generate())),
       );
       $form['registration_cancellation']['genpass_display'] = array(
         '#type' => 'radios',
@@ -183,12 +204,6 @@ function genpass_user_admin_settings_validate($form, &$form_state) {
   $length = $form_state['values']['genpass_length'];
   if (!is_numeric($length) || $length < 5 || $length > 32) {
     form_set_error('genpass_length', t('The length of a generated password must be between 5 and 32.'));
-    return;
-  }
-  // Validate allowed characters
-  $chars = array_unique(preg_split('//', $form_state['values']['genpass_entropy'], -1, PREG_SPLIT_NO_EMPTY));
-  if (count($chars) < $length) {
-    form_set_error('genpass_entropy', t('The list of possible characters is not long or unique enough.'));
     return;
   }
   return $form;

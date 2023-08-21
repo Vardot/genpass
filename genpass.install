@@ -6,7 +6,16 @@
 function genpass_uninstall() {
   variable_del('genpass_algorithm');
   variable_del('genpass_display');
-  variable_del('genpass_entropy');
   variable_del('genpass_length');
   variable_del('genpass_mode');
+
+  // Continue to delete deprecated variable to ensure removal without update.
+  variable_del('genpass_entropy');
+}
+
+/**
+ * Remove deprecated genpass_entropy variable.
+ */
+function genpass_update_7001(&$sandbox) {
+  variable_del('genpass_entropy');
 }
