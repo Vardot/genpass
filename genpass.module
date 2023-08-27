@@ -141,58 +141,67 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
   switch ($form_id) {
     // User admin settings form at admin/config/people/accounts.
     case 'user_admin_settings':
-
-      // Place genpass configuration details above the system emails accordion,
-      // and move the notification email to be with them.
-      $form['mail_notification_address']['#weight'] = 8;
-      $form['email']['#weight'] = 10;
-
-      $form['genpass_config_registration'] = [
+      $form['genpass_config'] = [
         '#type' => 'details',
-        '#title' => new TranslatableMarkup('Generate Password - User Account Registration'),
-        '#description' => new TranslatableMarkup('Options to alter the password entry field on Admin user account creation and user registration form. A form must have the possibility of password entry for these settings to take effect. If the "<a href="@url">Require email verification when a visitor creates an account</a>" is enabled, the password field is not added to user registration form, and Genpass is not used to generate the password.', [
-          '@url' => \Drupal\Core\Url::fromRoute(
-            'entity.user.admin_form', [],
-            ['fragment' => 'edit-user-email-verification']
-          )->toString(),
-        ]),
+        '#title' => new TranslatableMarkup('Generate Password'),
         '#open' => TRUE,
         '#weight' => 5,
       ];
+      // Place genpass configuration details above the system emails accordion.
+      $form['email']['#weight'] = 10;
 
       $settings = \Drupal::config('genpass.settings');
 
-      $form['genpass_config_registration']['genpass_mode'] = [
+      $form['genpass_config']['genpass_mode'] = [
         '#type' => 'radios',
-        '#title' => new TranslatableMarkup('User password entry'),
+        '#title' => new TranslatableMarkup('Password handling'),
         '#default_value' => $settings->get('genpass_mode'),
         '#options' => [
-          GenpassInterface::PASSWORD_REQUIRED => new TranslatableMarkup('Users <strong>must</strong> enter a password on registration. This is option is not available if e-mail verification is enabled.'),
-          GenpassInterface::PASSWORD_OPTIONAL => new TranslatableMarkup('Users <strong>may</strong> enter a password on registration. If left empty, a random password will be generated. This is option is not available if e-mail verification is enabled.'),
-          GenpassInterface::PASSWORD_RESTRICTED => new TranslatableMarkup('Users <strong>cannot</strong> enter a password on registration; a random password will be generated. This option is the only valid choice if e-mail verification is enabled above.'),
+          GenpassInterface::PASSWORD_REQUIRED => new TranslatableMarkup('Users <strong>must</strong> enter a password on registration. This is disabled if e-mail verification is enabled above.'),
+          GenpassInterface::PASSWORD_OPTIONAL => new TranslatableMarkup('Users <strong>may</strong> enter a password on registration. If left empty, a random password will be generated. This always applies when an administer is creating the account.'),
+          GenpassInterface::PASSWORD_RESTRICTED => new TranslatableMarkup('Users <strong>cannot</strong> enter a password on registration; a random password will be generated. This always applies for the regular user registration form if e-mail verification is enabled above.'),
         ],
-        '#description' => new TranslatableMarkup(
-          'Choose a password handling mode for user the registration form. The setting "<a href="@url">Require email verification when a visitor creates an account</a>" being set precludes the first two options from working. The Generate Password module is not used to generate the password by default when email verification is enabled.', [
-            '@url' => \Drupal\Core\Url::fromRoute(
-              'entity.user.admin_form', [],
-              ['fragment' => 'edit-user-email-verification']
-            )->toString(),
-          ]
-        ),
+        '#description' => new TranslatableMarkup('Choose a password handling mode for new users.'),
       ];
 
-      $form['genpass_config_registration']['genpass_admin_mode'] = [
+      $form['genpass_config']['genpass_admin_mode'] = [
         '#type' => 'radios',
-        '#title' => new TranslatableMarkup('Admin password entry'),
+        '#title' => new TranslatableMarkup('Admin password setting'),
         '#default_value' => $settings->get('genpass_admin_mode'),
         '#options' => [
           GenpassInterface::PASSWORD_ADMIN_SHOW => new TranslatableMarkup('Admins <strong>may</strong> set a password when creating or editing an account.'),
           GenpassInterface::PASSWORD_ADMIN_HIDE => new TranslatableMarkup('Admins <strong>cannot</strong> set a password when creating or editing an account.'),
         ],
-        '#description' => new TranslatableMarkup('Choose whether admins can set passwords. Admin can always set their own password.'),
+        '#description' => new TranslatableMarkup('Choose whether admins can set passwords.'),
       ];
 
-      $form['genpass_config_registration']['genpass_display'] = [
+      $form['genpass_config']['genpass_length'] = [
+        '#type' => 'number',
+        '#title' => new TranslatableMarkup('Generated password length'),
+        '#default_value' => $settings->get('genpass_length'),
+        '#size' => 2,
+        '#maxlength' => 2,
+        '#min' => 5,
+        '#max' => 32,
+        '#step' => 1,
+        '#description' => new TranslatableMarkup('Set the length of generated passwords here. Allowed range: 5 to 32.'),
+      ];
+
+      // Provide a selection mechanism to choose the preferred algorithm for
+      // generating passwords. Any module which implements hook_password() is
+      // displayed here.
+      $form['genpass_config']['genpass_algorithm'] = [
+        '#type' => 'radios',
+        '#title' => new TranslatableMarkup('Password generation algorithm'),
+        '#default_value' => genpass_algorithm_module(),
+        '#options' => genpass_add_samples(
+          genpass_algorithm_modules(),
+          $settings->get('genpass_length')
+        ),
+        '#description' => new TranslatableMarkup('If third party modules define a password generation algorithm, you can select which one this module will use.'),
+      ];
+
+      $form['genpass_config']['genpass_display'] = [
         '#type' => 'radios',
         '#title' => new TranslatableMarkup('Generated password display'),
         '#default_value' => $settings->get('genpass_display'),
@@ -202,40 +211,7 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
           GenpassInterface::PASSWORD_DISPLAY_USER => new TranslatableMarkup('Display when users create their own accounts.'),
           GenpassInterface::PASSWORD_DISPLAY_BOTH => new TranslatableMarkup('Display to both site administrators and users.'),
         ],
-        '#description' => new TranslatableMarkup('Whether or not the generated password should display after a user account is created via Admin Add Person, or User Registration Form.'),
-      ];
-
-      $form['genpass_config_generation'] = [
-        '#type' => 'details',
-        '#title' => new TranslatableMarkup('Generate Password - Generation Parameters'),
-        '#open' => TRUE,
-        '#weight' => 6,
-      ];
-
-      // Provide a selection mechanism to choose the preferred algorithm for
-      // generating passwords. Any module which implements hook_password() is
-      // displayed here.
-      $form['genpass_config_generation']['genpass_algorithm'] = [
-        '#type' => 'radios',
-        '#title' => new TranslatableMarkup('Password generation algorithm'),
-        '#default_value' => genpass_algorithm_module(),
-        '#options' => genpass_add_samples(
-          genpass_algorithm_modules(),
-          $settings->get('genpass_length')
-        ),
-        '#description' => new TranslatableMarkup('If third party modules define a password generation algorithm, it can be selected as the one this module will use when a password field is displayed.'),
-      ];
-
-      $form['genpass_config_generation']['genpass_length'] = [
-        '#type' => 'number',
-        '#title' => new TranslatableMarkup('Generated password length'),
-        '#default_value' => $settings->get('genpass_length'),
-        '#size' => 2,
-        '#maxlength' => 2,
-        '#min' => 5,
-        '#max' => 32,
-        '#step' => 1,
-        '#description' => new TranslatableMarkup('Set the length of Genpass generated passwords. Allowed range: 5 to 32.'),
+        '#description' => new TranslatableMarkup('Whether or not the generated password should display after a user account is created.'),
       ];
 
       $form['#validate'][] = 'genpass_user_admin_settings_validate';
@@ -331,22 +307,11 @@ function genpass_user_admin_settings_validate($form, FormStateInterface &$form_s
   // Validate length of password.
   $length = $form_state->getValue('genpass_length');
   if (!is_numeric($length) || $length < 5 || $length > 32) {
-    $form_state->setErrorByName('genpass_length', new TranslatableMarkup(
-      'The length of a generated password must be between 5 and 32.'
-    ));
-  }
-
-  // Email verification can only combine with a user not being able to enter
-  // a password.
-  $core_verify_mail = \Drupal::config('user.settings')->get('verify_mail');
-  $user_can_enter_password = in_array($form_state->getValue('genpass_mode'), [
-    GenpassInterface::PASSWORD_REQUIRED,
-    GenpassInterface::PASSWORD_OPTIONAL
-  ]);
-  if ($core_verify_mail && $user_can_enter_password) {
-    $form_state->setErrorByName('genpass_mode',new TranslatableMarkup(
-      'User password entry option chosen is not available when e-mail verification is enabled.'
-    ));
+    $form_state->setErrorByName(
+      'genpass_length',
+      new TranslatableMarkup('The length of a generated password must be between 5 and 32.')
+    );
+    return;
   }
 
   return $form;
@@ -449,55 +414,35 @@ function genpass_algorithm_modules() {
  * Does some validation to make sure the variable contains a valid module name.
  *
  * @return string
- *   The machine name of the module whose implementation of hook_password is
- *   currently the preferred implementation, or genpass if missing.
+ *   The name of the module whose implementation of hook_password is
+ *   currently the preferred implementation.
  */
 function genpass_algorithm_module() {
+  $modules = genpass_algorithm_modules();
   $module = \Drupal::config('genpass.settings')->get('genpass_algorithm');
 
-  // Check to ensure function exists (module may have been uninstalled) and
-  // fallback to using genpass by default.
-  $module_hook_name = $module . '_password';
-  if (function_exists($module_hook_name)) {
+  if (in_array($module, array_keys($modules))) {
     return $module;
   }
-
-  return 'genpass';
+  else {
+    return 'genpass';
+  }
 }
 
 /**
  * Adds some sample passwords to each module in an array.
- *
- * @param $available_modules
- *   Machine name keyed array of modules and their human readable names.
- * @param $length
- *   The length of example passwords to include.
- *
- * @return array
- *   Associated array of machine_name => human_name (examples).
  */
-function genpass_add_samples($available_modules, $length) {
+function genpass_add_samples($array, $length) {
   $return = [];
-
-  foreach ($available_modules as $machine_name => $module_name) {
-    $return[$machine_name] = new TranslatableMarkup(
-      '@module_human_name (@module_machine_name) examples: <em>@password_eg1</em>, <em>@password_eg2</em>', [
-        '@module_human_name' => $module_name,
-        '@module_machine_name' => $machine_name,
-        '@password_eg1' => \Drupal::moduleHandler()->invoke(
-          $machine_name,
-          'password',
-          [$length]
-        ),
-        '@password_eg2' => \Drupal::moduleHandler()->invoke(
-          $machine_name,
-          'password',
-          [$length]
-        ),
+  foreach ($array as $module => $name) {
+    $return[$module] = new TranslatableMarkup(
+      '@module_machine_name (examples: <em>@password_eg1</em>, <em>@password_eg2</em>)', [
+        '@module_machine_name' => $module,
+        '@password_eg1' => \Drupal::moduleHandler()->invoke($module, 'password', [$length]),
+        '@password_eg2' => \Drupal::moduleHandler()->invoke($module, 'password', [$length]),
       ]
     );
   }
-
   return $return;
 }
 

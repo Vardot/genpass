@@ -4,19 +4,14 @@ genpass.settings:
   mapping:
     genpass_length:
       type: integer
-      label: 'Generated password length'
     genpass_algorithm:
       type: string
-      label: 'Module used to generate password for user registration'
     genpass_mode:
       type: integer
-      label: 'User ability to set password during registration'
     genpass_admin_mode:
       type: integer
-      label: 'Administrator's ability to set password for edit/create users'
     genpass_display:
       type: integer
-      label: 'When to display generated password'
 
 action.configuration.genpass_set_random_password:
   type: action_configuration_default
