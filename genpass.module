@@ -386,22 +386,22 @@ function genpass_algorithm_modules() {
   // passwords as strings.
   $return = [];
 
-  // \Drupal::moduleHandler()->getImplementations() is deprecated in 9.4, but
-  // module has support back to 8.9 as drop in replacement for 1.x version.
-  // @see https://www.drupal.org/node/3000490
-  if (version_compare(\Drupal::VERSION, '9.4', '<')) {
+  // Use the extension.list.module service to get both a list of modules, and
+  // the human readable name.
+  // implementsHook is Deprecated D9.4, removed from D10.0.
+  // hasImplementations added in D9.
+  $extension_service = \Drupal::service('extension.list.module');
+  $module_handler = \Drupal::service('module_handler');
+  $all_modules = $extension_service->getList();
+  $use_deprecated = version_compare(\Drupal::VERSION, '9.4', '<');
+  foreach ($all_modules as $machine_name => $module) {
     // @phpstan-ignore-next-line
-    foreach (\Drupal::moduleHandler()->getImplementations('password') as $module) {
-      $return[$module] = $module;
-    }
-  }
-  else {
-    // @see https://www.drupal.org/node/3284195 (draft)
-    $all_modules = \Drupal::moduleHandler()->getModuleList();
-    foreach ($all_modules as $module_name => $module) {
-      if (\Drupal::moduleHandler()->hasImplementations('password', $module_name)) {
-        $return[$module_name] = $module_name;
-      }
+    $implements_hook = $use_deprecated
+      ? $module_handler->implementsHook($machine_name, 'password')
+      : $module_handler->hasImplementations('password', $machine_name);
+    if ($implements_hook) {
+      $module_info = $extension_service->getExtensionInfo($machine_name);
+      $return[$machine_name] = $module_info['name'];
     }
   }
 
