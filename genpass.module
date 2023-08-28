@@ -19,12 +19,8 @@ function genpass_help($route_name, RouteMatchInterface $route_match) {
   $output = '';
   switch ($route_name) {
     case 'help.page.genpass':
-      $output .= '<h3>' . new TranslatableMarkup('About GenPass') . '</h3>';
-      $output .= '<p>' . new TranslatableMarkup('The GenPass module provides a tool for generating strong and secure passwords. It can be used to generate random passwords with customizable settings, such as password length and character types.') . '</p>';
-      $output .= '<h3>' . new TranslatableMarkup('Generating Passwords') . '</h3>';
-      $output .= '<p>' . new TranslatableMarkup('To generate a password with GenPass, navigate to the password generation form provided by the module. Choose the desired settings, such as password length and character types, and click the "Generate Password" button.') . '</p>';
-      $output .= '<h3>' . new TranslatableMarkup('Using Generated Passwords') . '</h3>';
-      $output .= '<p>' . new TranslatableMarkup('The generated password can be copied to the clipboard or directly inserted into a password field by clicking the corresponding buttons provided by the module.') . '</p>';
+      $output .= '<h3>' . new TranslatableMarkup('About GenPass (Generate Password)') . '</h3>';
+      $output .= '<p>' . new TranslatableMarkup('The GenPass module provides a tool for generating strong and secure passwords during User registration and Admin User Creation. There are options to choose the length of password and who will be provided the password generated. Admins can be restricted from entering or setting user passwords.') . '</p>';
       break;
   }
   return $output;
