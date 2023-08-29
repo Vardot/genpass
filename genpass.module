@@ -20,7 +20,7 @@ function genpass_help($route_name, RouteMatchInterface $route_match) {
   switch ($route_name) {
     case 'help.page.genpass':
       $output .= '<h3>' . t('About GenPass (Generate Password)') . '</h3>';
-      $output .= '<p>' . new TranslatableMarkup('The GenPass module provides a tool for generating strong and secure passwords during User registration and Admin User Creation. There are options to choose the length of password and who will be provided the password generated.') . '</p>';
+      $output .= '<p>' . t('The GenPass module provides a tool for generating strong and secure passwords during User registration and Admin User Creation. There are options to choose the length of password and who will be provided the password generated.') . '</p>';
       break;
   }
   return $output;
