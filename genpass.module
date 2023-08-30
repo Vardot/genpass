@@ -38,6 +38,10 @@ function genpass_page_attachments(array &$attachments) {
  *
  * @return string
  *   A fresh password.
+ *
+ * @deprecated in genpass:8.x-1.2 and is removed from genpass:2.0.0. Use
+ *   \Drupal\Core\Password\PasswordGeneratorInterface::generate() instead
+ *   introduced in drupal:9.1.0.
  */
 function genpass_generate() {
   // Length parameter for the password.
@@ -63,6 +67,10 @@ function genpass_generate() {
  *   After allowing other modules to alter the character sets, an error is
  *   thrown if they are no longer viable for random passwords in a very
  *   simplistic way & check.
+ *
+ * @deprecated in genpass:8.x-1.2 and is removed from genpass:2.0.0. Use
+ *   \Drupal\Core\Password\PasswordGeneratorInterface::generate() instead
+ *   introduced in drupal:9.1.0.
  *
  * @see genpass_form_alter()
  * @see user_password()

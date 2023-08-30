@@ -9,9 +9,13 @@
  * @{
  */
 /**
- * Generate a password of a given length and retur it.
+ * Generate a password of a given length and return it.
  *
  * @param integer   The length of the password to return.
+ *
+ * @deprecated in genpass:8.x-1.2 and is removed from genpass:2.0.0. Use
+ *   \Drupal\Core\Password\PasswordGeneratorInterface::generate() instead
+ *   introduced in drupal:9.1.0.
  *
  * @see user_password()
  */
