@@ -5,6 +5,18 @@
  * Updates for the genpass module.
  */
 
+use Symfony\Component\Yaml\Yaml;
+
+/**
+ * Implements hook_uninstall().
+ */
+function genpass_uninstall() {
+  // The action config installed via update 8002 does not reliably get
+  // removed during uninstall so remove it manually always.
+  $id = 'system.action.genpass_set_random_password';
+  \Drupal::configFactory()->getEditable($id)->delete();
+}
+
 /**
  * Remove configuration option "genpass_entropy".
  */
@@ -18,3 +30,16 @@ function genpass_update_8001(&$sandbox) {
   $genpass_configuration->save(TRUE);
 }
 
+/**
+ * Install genpass_set_random_password action.
+ */
+function genpass_update_8002(&$sandbox) {
+
+  // Load the Action configuration.
+  $id = 'system.action.genpass_set_random_password';
+  $config_path = \Drupal::service('extension.list.module')->getPath('genpass');
+  $config = Yaml::parseFile($config_path . '/config/optional/' . $id . '.yml');
+
+  // Write loaded config file into site configuration.
+  \Drupal::configFactory()->getEditable($id)->setData($config)->save(TRUE);
+}
