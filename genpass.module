@@ -157,12 +157,12 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
       // Place genpass configuration details above the system emails accordion.
       $form['email']['#weight'] = 10;
 
-      $settings = \Drupal::config('genpass.settings')->get();
+      $settings = \Drupal::config('genpass.settings');
 
       $form['genpass_config']['genpass_mode'] = [
         '#type' => 'radios',
         '#title' => t('Password handling'),
-        '#default_value' => $settings['genpass_mode'],
+        '#default_value' => $settings->get('genpass_mode'),
         '#options' => [
           GenpassInterface::PASSWORD_REQUIRED => t('Users <strong>must</strong> enter a password on registration. This is disabled if e-mail verification is enabled above.'),
           GenpassInterface::PASSWORD_OPTIONAL => t('Users <strong>may</strong> enter a password on registration. If left empty, a random password will be generated. This always applies when an administer is creating the account.'),
@@ -171,10 +171,21 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
         '#description' => t('Choose a password handling mode for new users.'),
       ];
 
+      $form['genpass_config']['genpass_admin_mode'] = [
+        '#type' => 'radios',
+        '#title' => t('Admin password setting'),
+        '#default_value' => $settings->get('genpass_admin_mode'),
+        '#options' => [
+          GenpassInterface::PASSWORD_ADMIN_SHOW => t('Admins <strong>may</strong> set a password when creating or editing an account.'),
+          GenpassInterface::PASSWORD_ADMIN_HIDE => t('Admins <strong>cannot</strong> set a password when creating or editing an account.'),
+        ],
+        '#description' => t('Choose whether admins can set passwords.'),
+      ];
+
       $form['genpass_config']['genpass_length'] = [
         '#type' => 'textfield',
         '#title' => t('Generated password length'),
-        '#default_value' => $settings['genpass_length'],
+        '#default_value' => $settings->get('genpass_length'),
         '#size' => 2,
         '#maxlength' => 2,
         '#description' => t('Set the length of generated passwords here. Allowed range: 5 to 32.'),
@@ -187,14 +198,17 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
         '#type' => 'radios',
         '#title' => t('Password generation algorithm'),
         '#default_value' => genpass_algorithm_module(),
-        '#options' => genpass_add_samples(genpass_algorithm_modules(), $settings['genpass_length']),
+        '#options' => genpass_add_samples(
+          genpass_algorithm_modules(),
+          $settings->get('genpass_length')
+        ),
         '#description' => t('If third party modules define a password generation algorithm, you can select which one this module will use.'),
       ];
 
       $form['genpass_config']['genpass_display'] = [
         '#type' => 'radios',
         '#title' => t('Generated password display'),
-        '#default_value' => $settings['genpass_display'],
+        '#default_value' => $settings->get('genpass_display'),
         '#options' => [
           GenpassInterface::PASSWORD_DISPLAY_NONE => t('Do not display.'),
           GenpassInterface::PASSWORD_DISPLAY_ADMIN => t('Display when site administrators create new user accounts.'),
@@ -205,7 +219,6 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
       ];
 
       $form['#validate'][] = 'genpass_user_admin_settings_validate';
-
       $form['#submit'][] = 'genpass_user_admin_settings_submit';
       break;
 
@@ -219,15 +232,15 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
       if (empty($pass_item))
         break;
 
-      $mode = \Drupal::config('genpass.settings')->get('genpass_mode');
+      $settings = \Drupal::config('genpass.settings');
 
       // Add validation function, where password may get set.
       $form['#validate'][] = 'genpass_register_validate';
 
       // Administrator is creating the user.
       if (\Drupal::routeMatch()->getRouteName() == 'user.admin_create') {
-        // Switch to optional mode.
-        $mode = GenpassInterface::PASSWORD_OPTIONAL;
+        $mode = $settings->get('genpass_admin_mode');
+
         // Help avoid obvious consequence of password being optional.
         $notify_item =& _genpass_get_form_item($form, 'notify');
         if (!empty($notify_item)) {
@@ -235,18 +248,30 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
         }
       }
 
-      // Pass mode to validation function.
+      // Normal user registration mode.
+      else {
+        $mode = $settings->get('genpass_mode');
+      }
+
+      // Pass mode and display values to validation function.
       $form['genpass_mode'] = [
         '#type' => 'value',
         '#value' => $mode,
+      ];
+      $form['genpass_display'] = [
+        '#type' => 'value',
+        '#value' => $settings->get('genpass_display'),
       ];
 
       switch ($mode) {
         // If password is optional, don't require it, and give the user an
         // indication of what will happen if left blank.
         case GenpassInterface::PASSWORD_OPTIONAL:
+          $pass_item['#description'] = implode(' ', [
+            $pass_item['#description'] ?? '',
+            t('If left blank, a password will be generated for you.'),
+          ]);
           $pass_item['#required'] = FALSE;
-          $pass_item['#description'] = (empty($pass_item['#description']) ? '' : $pass_item['#description'] . ' ') . t('If left blank, a password will be generated for you.');
           break;
 
         // If password is restricted, remove access.
@@ -255,6 +280,27 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
           $pass_item['#required'] = FALSE;
           break;
       }
+      break;
+
+    // User editing form.
+    case 'user_form':
+      $current_user = \Drupal::currentUser();
+      $form_user = $form_state->getFormObject()->getEntity();
+      $is_admin = $current_user->hasPermission('administer users');
+
+      // If user is admin, and this is not their own account, hide the
+      // password field.
+      if ($is_admin && $current_user->id() != $form_user->id()) {
+
+        $settings = \Drupal::config('genpass.settings');
+
+        if ($settings->get('genpass_admin_mode') == GenpassInterface::PASSWORD_ADMIN_HIDE) {
+          $pass_item =& _genpass_get_form_item($form, 'pass');
+          $pass_item['#access'] = FALSE;
+          $pass_item['#required'] = FALSE;
+        }
+      }
+
       break;
   }
 }
@@ -266,6 +312,7 @@ function genpass_user_admin_settings_submit($form, FormStateInterface $form_stat
   \Drupal::configFactory()->getEditable('genpass.settings')
     ->set('genpass_length', $form_state->getValue('genpass_length'))
     ->set('genpass_mode', $form_state->getValue('genpass_mode'))
+    ->set('genpass_admin_mode', $form_state->getValue('genpass_admin_mode'))
     ->set('genpass_display', $form_state->getValue('genpass_display'))
     ->set('genpass_algorithm', $form_state->getValue('genpass_algorithm'))
     ->save();
@@ -302,7 +349,7 @@ function genpass_register_validate($form, FormStateInterface &$form_state) {
     $pass_item =& _genpass_get_form_item($form, 'pass');
     $form_state->setValueForElement($pass_item, $pass);
 
-    $display = Drupal::config('genpass.settings')->get('genpass_display');
+    $display = $form_state->getValue('genpass_display');
     $is_admin_or_both = in_array($display, [
       GenpassInterface::PASSWORD_DISPLAY_ADMIN,
       GenpassInterface::PASSWORD_DISPLAY_BOTH,
