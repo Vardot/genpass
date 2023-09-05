@@ -73,7 +73,7 @@ function genpass_generate() {
  *   \Drupal\Core\Password\PasswordGeneratorInterface::generate() instead
  *   introduced in drupal:9.1.0 and genpass:2.0.0.
  *
- * @see @see https://www.drupal.org/project/genpass/issues/3383649
+ * @see https://www.drupal.org/project/genpass/issues/3383649
  * @see genpass_form_alter()
  * @see user_password()
  */
