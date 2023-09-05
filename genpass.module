@@ -5,12 +5,11 @@
  * Contains genpass.module.
  */
 
-use Drupal\Component\Utility\Crypt;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Render\BubbleableMetadata;
+use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\genpass\GenpassInterface;
 use Drupal\genpass\InvalidCharacterSetsException;
-use Drupal\Core\Routing\RouteMatchInterface;
 
 /**
  * Implements hook_help().
@@ -41,7 +40,9 @@ function genpass_page_attachments(array &$attachments) {
  *
  * @deprecated in genpass:8.x-1.2 and is removed from genpass:2.0.0. Use
  *   \Drupal\Core\Password\PasswordGeneratorInterface::generate() instead
- *   introduced in drupal:9.1.0.
+ *   introduced in drupal:9.1.0 and genpass:2.0.0.
+ *
+ * @see https://www.drupal.org/project/genpass/issues/3383649
  */
 function genpass_generate() {
   // Length parameter for the password.
@@ -70,8 +71,9 @@ function genpass_generate() {
  *
  * @deprecated in genpass:8.x-1.2 and is removed from genpass:2.0.0. Use
  *   \Drupal\Core\Password\PasswordGeneratorInterface::generate() instead
- *   introduced in drupal:9.1.0.
+ *   introduced in drupal:9.1.0 and genpass:2.0.0.
  *
+ * @see @see https://www.drupal.org/project/genpass/issues/3383649
  * @see genpass_form_alter()
  * @see user_password()
  */
@@ -81,12 +83,12 @@ function genpass_password($length = 16) {
   // Note that the number 0 and the letter 'O' have been removed to avoid
   // confusion between the two. The same is true of 'I', 1, and 'l'. The
   // symbols ` and | are likewise excluded.
-  $character_sets = array(
+  $character_sets = [
     'lower_letters' => 'abcdefghijkmnopqrstuvwxyz',
     'upper_letters' => 'ABCDEFGHJKLMNPQRSTUVWXYZ',
     'digits' => '23456789',
     'special' => '!"#$%&\'()*+,-./:;<=>?@[\]^_{}~',
-  );
+  ];
 
   // Allow another module to alter the character sets before they are used to
   // generate a password. Do sanity checks on the altered characters sets.
