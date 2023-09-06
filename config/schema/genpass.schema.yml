@@ -4,14 +4,15 @@ genpass.settings:
   mapping:
     genpass_length:
       type: integer
-    genpass_algorithm:
-      type: string
     genpass_mode:
       type: integer
     genpass_admin_mode:
       type: integer
     genpass_display:
       type: integer
+    genpass_override_core:
+      type: boolean
+      label: 'Override core DefaultPasswordGenerator'
 
 action.configuration.genpass_set_random_password:
   type: action_configuration_default

@@ -67,7 +67,6 @@ class GenpassTest extends BrowserTestBase {
     $this->assertSession()->pageTextContains($this->t('Account settings'));
     $this->assertSession()->pageTextContains($this->t('Password handling'));
     $this->assertSession()->pageTextContains($this->t('Generated password length'));
-    $this->assertSession()->pageTextContains($this->t('Password generation algorithm'));
     $this->assertSession()->pageTextContains($this->t('Generated password display'));
 
     $this->getSession()->getPage()->selectFieldOption('genpass_mode', '2');

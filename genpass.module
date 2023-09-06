@@ -10,7 +10,6 @@ use Drupal\Core\Render\BubbleableMetadata;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\genpass\GenpassInterface;
-use Drupal\genpass\InvalidCharacterSetsException;
 
 /**
  * Implements hook_help().
@@ -31,87 +30,6 @@ function genpass_help($route_name, RouteMatchInterface $route_match) {
  */
 function genpass_page_attachments(array &$attachments) {
   $attachments['#attached']['library'][] = 'genpass/genpass';
-}
-
-/**
- * Generate a new password using the preferred password generation algorithm.
- *
- * @return string
- *   A fresh password.
- */
-function genpass_generate() {
-  // Length parameter for the password.
-  $length = \Drupal::config('genpass.settings')->get('genpass_length');
-
-  return \Drupal::moduleHandler()->invoke(
-    genpass_algorithm_module(),
-    'password',
-    [$length]
-  );
-}
-
-/**
- * Generate a new password using genpass's internal generation algorithm.
- *
- * @param int $length
- *   Length of the password to generate. Minimum length is 4.
- *
- * @return string
- *   A random password.
- *
- * @throws Drupal\genpass\InvalidCharacterSetsException
- *   After allowing other modules to alter the character sets, an error is
- *   thrown if they are no longer viable for random passwords in a very
- *   simplistic way & check.
- *
- * @see genpass_form_alter()
- * @see \Drupal\Core\Password\DefaultPasswordGenerator::generate()
- */
-function genpass_password($length = 16) {
-
-  // This array contains the list of allowable characters for the password.
-  // Note that the number 0 and the letter 'O' have been removed to avoid
-  // confusion between the two. The same is true of 'I', 1, and 'l'. The
-  // symbols ` and | are likewise excluded.
-  $character_sets = [
-    'lower_letters' => 'abcdefghijkmnopqrstuvwxyz',
-    'upper_letters' => 'ABCDEFGHJKLMNPQRSTUVWXYZ',
-    'digits' => '23456789',
-    'special' => '!"#$%&\'()*+,-./:;<=>?@[\]^_{}~',
-  ];
-
-  // Allow another module to alter the character sets before they are used to
-  // generate a password. Do sanity checks on the altered characters sets.
-  \Drupal::moduleHandler()->alter('genpass_character_sets', $character_sets);
-  if (!is_array($character_sets)) {
-    throw new InvalidCharacterSetsException('Characters sets altered to longer be a keyed array of character sets.');
-  }
-  $character_sets_combined = implode('', $character_sets);
-  if (strlen($character_sets_combined) < $length) {
-    throw new InvalidCharacterSetsException('Not enough source characters to generate a password.');
-  }
-
-  // Always include at least 1 character of each class to ensure generated
-  // passwords meet simplistic password strength rules.
-  $password = [];
-  foreach ($character_sets as $character_set) {
-    $max = strlen($character_set) - 1;
-    $password[] = $character_set[random_int(0, $max)];
-  }
-
-  // Add remaining length as characters from any set.
-  $max = strlen($character_sets_combined) - 1;
-
-  for ($c = count($password); $c < $length; $c++) {
-    $password[] = $character_sets_combined[random_int(0, $max)];
-  }
-
-  // Shuffle the characters around to avoid the first 4 chars always being the
-  // same four character sets in order. Using shuffle() will suffice as the
-  // contents of the array are already random.
-  shuffle($password);
-
-  return implode('', $password);
 }
 
 /**
@@ -183,20 +101,6 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
         '#description' => new TranslatableMarkup('Set the length of generated passwords here. Allowed range: 5 to 32.'),
       ];
 
-      // Provide a selection mechanism to choose the preferred algorithm for
-      // generating passwords. Any module which implements hook_password() is
-      // displayed here.
-      $form['genpass_config']['genpass_algorithm'] = [
-        '#type' => 'radios',
-        '#title' => new TranslatableMarkup('Password generation algorithm'),
-        '#default_value' => genpass_algorithm_module(),
-        '#options' => genpass_add_samples(
-          genpass_algorithm_modules(),
-          $settings->get('genpass_length')
-        ),
-        '#description' => new TranslatableMarkup('If third party modules define a password generation algorithm, you can select which one this module will use.'),
-      ];
-
       $form['genpass_config']['genpass_display'] = [
         '#type' => 'radios',
         '#title' => new TranslatableMarkup('Generated password display'),
@@ -210,6 +114,32 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
         '#description' => new TranslatableMarkup('Whether or not the generated password should display after a user account is created.'),
       ];
 
+      // Option to override Drupal Core DefaultPasswordGenerator with Genpass.
+      $form['genpass_config_core_service'] = [
+        '#type' => 'details',
+        '#title' => new TranslatableMarkup('Generate Password - Service Replacement'),
+        '#description' => '<p>' . implode("</p>\n<p>", [
+          new TranslatableMarkup('Genpass provides <a href="@genpass_gen_url">GenpassPasswordGenerator</a> as a replacement to the Drupal Core <a href="@core_gen_url">DefaultPasswordGenerator</a> to generate passwords. To compare the generation code, click the class names.', [
+            // @todo Update this URL as needed prior to release.
+            '@genpass_gen_url' => 'https://git.drupalcode.org/project/genpass/-/tree/2.0.x/src/GenpassPasswordGenerator.php#L115-135',
+            '@core_gen_url' => 'https://git.drupalcode.org/project/drupal/-/blob/11.x/core/lib/Drupal/Core/Password/DefaultPasswordGenerator.php#L29-40',
+          ]),
+          new TranslatableMarkup('The Genpass generator uses more special characters, and guarantees that at least one character from each of the four sets is included in the generated password: upper and lower case letters, digits, and special characters. The <a href="@cs_url">character sets</a> can be altered with a module implementing <a href="@hook_url">hook_genpass_character_sets_alter</a>.', [
+            '@cs_url' => 'https://git.drupalcode.org/project/genpass/-/tree/2.0.x/src/GenpassPasswordGenerator.php#L174-185',
+            '@hook_url' => 'https://git.drupalcode.org/project/genpass/-/blob/2.0.x/genpass.api.php#L13-27',
+          ]),
+          new TranslatableMarkup('When enabled, the GenpassPasswordGenerator will be used for all instances of password generation.'),
+        ]) . '</p>',
+        '#open' => FALSE,
+        '#weight' => 6,
+
+        'genpass_override_core' => [
+          '#type' => 'checkbox',
+          '#title' => new TranslatableMarkup('Use Genpass as Core password generator'),
+          '#default_value' => !empty($settings->get('genpass_override_core')),
+        ],
+      ];
+
       $form['#validate'][] = 'genpass_user_admin_settings_validate';
       $form['#submit'][] = 'genpass_user_admin_settings_submit';
       break;
@@ -221,8 +151,9 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
       // when "Require email verification when a visitor creates an account" is
       // enabled in account settings.
       $pass_item =& _genpass_get_form_item($form, 'pass');
-      if (empty($pass_item))
+      if (empty($pass_item)) {
         break;
+      }
 
       $settings = \Drupal::config('genpass.settings');
 
@@ -245,10 +176,14 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
         $mode = $settings->get('genpass_mode');
       }
 
-      // Pass mode to validation function.
+      // Pass mode and display values to validation function.
       $form['genpass_mode'] = [
         '#type' => 'value',
         '#value' => $mode,
+      ];
+      $form['genpass_display'] = [
+        '#type' => 'value',
+        '#value' => $settings->get('genpass_display'),
       ];
 
       switch ($mode) {
@@ -302,8 +237,10 @@ function genpass_user_admin_settings_submit($form, FormStateInterface $form_stat
     ->set('genpass_mode', $form_state->getValue('genpass_mode'))
     ->set('genpass_admin_mode', $form_state->getValue('genpass_admin_mode'))
     ->set('genpass_display', $form_state->getValue('genpass_display'))
-    ->set('genpass_algorithm', $form_state->getValue('genpass_algorithm'))
-    ->save();
+    ->set(
+      'genpass_override_core',
+      !empty($form_state->getValue('genpass_override_core'))
+    )->save();
 }
 
 /**
@@ -336,11 +273,11 @@ function genpass_register_validate($form, FormStateInterface &$form_state) {
   if (empty($form_state->getValue('pass'))) {
 
     // Generate and set password.
-    $pass = genpass_generate();
+    $pass = \Drupal::service('password_generator')->generate();
     $pass_item =& _genpass_get_form_item($form, 'pass');
     $form_state->setValueForElement($pass_item, $pass);
 
-    $display = Drupal::config('genpass.settings')->get('genpass_display');
+    $display = $form_state->getValue('genpass_display');
     $is_admin_or_both = in_array($display, [
       GenpassInterface::PASSWORD_DISPLAY_ADMIN,
       GenpassInterface::PASSWORD_DISPLAY_BOTH,
@@ -370,8 +307,10 @@ function genpass_register_validate($form, FormStateInterface &$form_state) {
       }
     }
     // Restricted - User was forced to receive a generated password.
-    elseif ($genpass_mode == GenpassInterface::PASSWORD_RESTRICTED && $is_user_or_both) {
-      $messages[] = new TranslatableMarkup('The following password was generated for you: <strong class="genpass-password">@password</strong>', ['@password' => $pass]);
+    elseif ($genpass_mode == GenpassInterface::PASSWORD_RESTRICTED) {
+      if ($is_user_or_both) {
+        $messages[] = new TranslatableMarkup('The following password was generated for you: <strong class="genpass-password">@password</strong>', ['@password' => $pass]);
+      }
     }
 
     if (!empty($messages)) {
@@ -381,75 +320,6 @@ function genpass_register_validate($form, FormStateInterface &$form_state) {
       }
     }
   }
-}
-
-/**
- * Return an array of all modules which implement hook_password.
- */
-function genpass_algorithm_modules() {
-  // Fetch a list of all modules which implement the password generation hook.
-  // To be in this list, a module must implement a hook, and return random
-  // passwords as strings.
-  $return = [];
-
-  // Use the extension.list.module service to get both a list of modules, and
-  // the human readable name.
-  // implementsHook is Deprecated D9.4, removed from D10.0.
-  // hasImplementations added in D9.
-  $extension_service = \Drupal::service('extension.list.module');
-  $module_handler = \Drupal::service('module_handler');
-  $all_modules = $extension_service->getList();
-  $use_deprecated = version_compare(\Drupal::VERSION, '9.4', '<');
-  foreach ($all_modules as $machine_name => $module) {
-    // @phpstan-ignore-next-line
-    $implements_hook = $use_deprecated
-      ? $module_handler->implementsHook($machine_name, 'password')
-      : $module_handler->hasImplementations('password', $machine_name);
-    if ($implements_hook) {
-      $module_info = $extension_service->getExtensionInfo($machine_name);
-      $return[$machine_name] = $module_info['name'];
-    }
-  }
-
-  return $return;
-}
-
-/**
- * Return the currently activated module for generating passwords.
- *
- * Does some validation to make sure the variable contains a valid module name.
- *
- * @return string
- *   The name of the module whose implementation of hook_password is
- *   currently the preferred implementation.
- */
-function genpass_algorithm_module() {
-  $modules = genpass_algorithm_modules();
-  $module = \Drupal::config('genpass.settings')->get('genpass_algorithm');
-
-  if (in_array($module, array_keys($modules))) {
-    return $module;
-  }
-  else {
-    return 'genpass';
-  }
-}
-
-/**
- * Adds some sample passwords to each module in an array.
- */
-function genpass_add_samples($array, $length) {
-  $return = [];
-  foreach ($array as $module => $name) {
-    $return[$module] = new TranslatableMarkup(
-      '@module_machine_name (examples: <em>@password_eg1</em>, <em>@password_eg2</em>)', [
-        '@module_machine_name' => $module,
-        '@password_eg1' => \Drupal::moduleHandler()->invoke($module, 'password', [$length]),
-        '@password_eg2' => \Drupal::moduleHandler()->invoke($module, 'password', [$length]),
-      ]
-    );
-  }
-  return $return;
 }
 
 /**

@@ -5,8 +5,6 @@
  * Updates for the genpass module.
  */
 
-use Drupal\Core\Config\FileStorage;
-use Drupal\Core\Utility\UpdateException;
 use Drupal\genpass\GenpassInterface;
 use Symfony\Component\Yaml\Yaml;
 
@@ -58,4 +56,30 @@ function genpass_update_8003(&$sandbox) {
   $config_factory->getEditable('genpass.settings')
     ->set('genpass_admin_mode', GenpassInterface::PASSWORD_ADMIN_SHOW)
     ->save(TRUE);
+}
+
+/**
+ * Set "genpass_override_core" based on "genpass_algorithm" value, and remove.
+ */
+function genpass_update_8004(&$sandbox) {
+  // Get editable configuration settings for module.
+  $config_factory = \Drupal::configFactory();
+
+  // Get the settings for the genpass module.
+  $config = $config_factory->getEditable('genpass.settings');
+
+  // If the previous genpass_algorithm was set to genpass, configure this core
+  // override to TRUE. If it was set on something else, override to FALSE.
+  if ($config->get('genpass_algorithm') == 'genpass') {
+    $config->set('genpass_override_core', TRUE);
+  }
+  else {
+    $config->set('genpass_override_core', FALSE);
+  }
+
+  // Remove the now deprecated algorithm setting.
+  $config->clear('genpass_algorithm');
+
+  // And save.
+  $config->save(TRUE);
 }

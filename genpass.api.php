@@ -11,19 +11,6 @@
  */
 
 /**
- * Generate a password of a given length and retur it.
- *
- * @param int $length
- *   The length of the password to return.
- *
- * @see \Drupal\Core\Password\DefaultPasswordGenerator::generate()
- */
-function hook_password($length) {
-  // Generate a password using our method of $length.
-  return genpass_password($length);
-}
-
-/**
  * Alter the character sets used in genpass_password().
  *
  * @param array $character_sets
