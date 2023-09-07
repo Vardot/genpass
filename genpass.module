@@ -27,13 +27,6 @@ function genpass_help($route_name, RouteMatchInterface $route_match) {
 }
 
 /**
- * Implements hook_page_attachments().
- */
-function genpass_page_attachments(array &$attachments) {
-  $attachments['#attached']['library'][] = 'genpass/genpass';
-}
-
-/**
  * Helper function to find a item in the user form.
  *
  * Since its position within the form-array depends on the profile module
@@ -335,20 +328,20 @@ function genpass_register_validate($form, FormStateInterface &$form_state) {
     if (\Drupal::routeMatch()->getRouteName() == 'user.admin_create') {
       $messages[] = new TranslatableMarkup('Since you did not provide a password, it was generated automatically for this account.');
       if ($is_admin_or_both) {
-        $messages[] = new TranslatableMarkup('The password is: <strong class="genpass-password">@password</strong>', ['@password' => $pass]);
+        $messages[] = new TranslatableMarkup('The password is: <strong class="genpass-password nowrap">@password</strong>', ['@password' => $pass]);
       }
     }
     // Optional - User did not provide password, so it was generated.
     elseif ($genpass_mode == GenpassInterface::PASSWORD_OPTIONAL) {
       $messages[] = new TranslatableMarkup('Since you did not provide a password, it was generated for you.');
       if ($is_user_or_both) {
-        $messages[] = new TranslatableMarkup('Your password is: <strong class="genpass-password">@password</strong>', ['@password' => $pass]);
+        $messages[] = new TranslatableMarkup('Your password is: <strong class="genpass-password nowrap">@password</strong>', ['@password' => $pass]);
       }
     }
     // Restricted - User was forced to receive a generated password.
     elseif ($genpass_mode == GenpassInterface::PASSWORD_RESTRICTED) {
       if ($is_user_or_both) {
-        $messages[] = new TranslatableMarkup('The following password was generated for you: <strong class="genpass-password">@password</strong>', ['@password' => $pass]);
+        $messages[] = new TranslatableMarkup('The following password was generated for you: <strong class="genpass-password nowrap">@password</strong>', ['@password' => $pass]);
       }
     }
 
