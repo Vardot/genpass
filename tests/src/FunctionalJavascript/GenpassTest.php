@@ -65,7 +65,9 @@ class GenpassTest extends BrowserTestBase {
     // Configure Account settings with Generate Password options.
     $this->drupalGet('admin/config/people/accounts');
     $this->assertSession()->pageTextContains($this->t('Account settings'));
-    $this->assertSession()->pageTextContains($this->t('Password handling'));
+    $this->assertSession()->pageTextContains($this->t('Generate Password - User Account Registration'));
+    $this->assertSession()->pageTextContains($this->t('User password entry'));
+    $this->assertSession()->pageTextContains($this->t('Admin password entry'));
     $this->assertSession()->pageTextContains($this->t('Generated password length'));
     $this->assertSession()->pageTextContains($this->t('Generated password display'));
 
@@ -92,7 +94,7 @@ class GenpassTest extends BrowserTestBase {
 
     // Allow admins to set passwords.
     $this->drupalGet('admin/config/people/accounts');
-    $this->assertSession()->pageTextContains($this->t('Admin password setting'));
+    $this->assertSession()->pageTextContains($this->t('Admin password entry'));
 
     $this->getSession()->getPage()->selectFieldOption('genpass_admin_mode', '1');
     $this->getSession()->getPage()->pressButton($this->t('Save configuration'));

@@ -17,10 +17,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *   type = "user"
  * )
  */
-class UserSetRandomPassword
-  extends ActionBase
-  implements ContainerFactoryPluginInterface
-{
+class UserSetRandomPassword extends ActionBase implements ContainerFactoryPluginInterface {
 
   /**
    * The password generation service.

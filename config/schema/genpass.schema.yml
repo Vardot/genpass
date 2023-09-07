@@ -4,12 +4,16 @@ genpass.settings:
   mapping:
     genpass_length:
       type: integer
+      label: 'Generated password length'
     genpass_mode:
       type: integer
+      label: 'User ability to set password during registration'
     genpass_admin_mode:
       type: integer
+      label: 'Administrator''s ability to set password for edit/create users'
     genpass_display:
       type: integer
+      label: 'When to display generated password'
     genpass_override_core:
       type: boolean
       label: 'Override core DefaultPasswordGenerator'
