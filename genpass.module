@@ -169,6 +169,101 @@ function genpass_form_user_admin_settings_alter(&$form, FormStateInterface $form
  */
 function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
 
+  // Use cached values to avoid rebuilding settings and form ids on every form
+  // related operation. form_alter is called often.
+  $genpass_user_forms = _genpass_get_user_forms($form_state);
+
+  // Only continue if the form_id is configured to alter.
+  if (!isset($genpass_user_forms[$form_id])) {
+    return;
+  }
+
+  // Settings for this form id.
+  $form_settings = $genpass_user_forms[$form_id];
+
+  // Password field must exist on this form for it to be altered. THis can
+  // be missing when "Require email verification when a visitor creates an
+  // account" is enabled in account settings.
+  // @TODO Allow for the pass field to have different name and location.
+  $pass_item =& _genpass_get_form_item($form, 'pass');
+  if (empty($pass_item)) {
+    return;
+  }
+
+  // Determine if the current user in an admin.
+  $current_user = \Drupal::currentUser();
+  $is_admin = $current_user->hasPermission('administer users');
+
+  // Existing entities can always access the password field unless user in an
+  // admin, and they are not looking at their own.
+  $form_object = $form_state->getFormObject();
+  if (empty($form_object) || !($form_object instanceof EntityFormInterface)) {
+    // EntityFormInterface implements getEntity() needed to obtain entity.
+    \Drupal::logger('genpass')->warning(
+      'Configured form id %form_id does not implement EntityFormInterface.', [
+        '%form_id' => $form_id,
+      ]
+    );
+    return;
+  }
+  // Entity of type user is assumed here. Patches welcome to deal with other
+  // entity types if that ever comes to pass.
+  $form_user = $form_object->getEntity();
+  if ($form_user->id()) {
+
+    // If admin is not looking at their own entity, hide the field.
+    if ($is_admin && $current_user->id() != $form_user->id()) {
+      if ($form_settings['genpass_admin_mode'] == GenpassInterface::PASSWORD_ADMIN_HIDE) {
+        $pass_item['#access'] = FALSE;
+        $pass_item['#required'] = FALSE;
+      }
+    }
+
+    // No furhter changes are made on existing entities.
+    return;
+  }
+
+  // Add validation function, where password may get set.
+  $form['#validate'][] = 'genpass_register_validate';
+
+  // Pass settings to validation function.
+  $variables = ['genpass_mode', 'genpass_admin_mode', 'genpass_display'];
+  foreach ($variables as $variable) {
+    $form[$variable] = [
+      '#type' => 'value',
+      '#value' => $form_settings[$variable],
+    ];
+  }
+
+  // Set password field mode - use admin settings if an admin.
+  $mode = $form_settings['genpass_mode'];
+  if ($is_admin) {
+    $mode = $form_settings['genpass_admin_mode'];
+
+    // Help avoid obvious consequence of password being optional.
+    $notify_item =& _genpass_get_form_item($form, 'notify');
+    if (!empty($notify_item)) {
+      $notify_item['#description'] = new TranslatableMarkup('This is recommended when auto-generating the password; otherwise, neither you nor the new user will know the password.');
+    }
+  }
+
+  switch ($mode) {
+    // If password is optional, don't require it, and give the user an
+    // indication of what will happen if left blank.
+    case GenpassInterface::PASSWORD_OPTIONAL:
+      $pass_item['#description'] = implode(' ', [
+        $pass_item['#description'] ?? '',
+        new TranslatableMarkup('If left blank, a password will be generated for you.'),
+      ]);
+      $pass_item['#required'] = FALSE;
+      break;
+
+    // If password is restricted, remove access.
+    case GenpassInterface::PASSWORD_RESTRICTED:
+      $pass_item['#access'] = FALSE;
+      $pass_item['#required'] = FALSE;
+      break;
+  }
   switch ($form_id) {
     // User registration form at admin/people/create.
     case 'user_register_form':
