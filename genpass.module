@@ -5,6 +5,7 @@
  * Contains genpass.module.
  */
 
+use Drupal\Component\Utility\NestedArray;
 use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Entity\EntityFormInterface;
 use Drupal\Core\Form\FormStateInterface;
@@ -29,18 +30,37 @@ function genpass_help($route_name, RouteMatchInterface $route_match) {
 }
 
 /**
- * Helper function to find a item in the user form.
+ * Helper function to find an item in the entity form.
  *
- * Since its position within the form-array depends on the profile module
- * (account-category).
+ * Location many vary based on profile module, or 3rd party module providing a
+ * new location or field name.
+ *
+ * @param array $form
+ *   The form array.
+ * @param array $array_parents
+ *   An array or parents arrays to try.
+ *
+ * @return array|NULL
+ *   The located form item, or NULL if not found.
  */
-function &_genpass_get_form_item(&$form, $field) {
-  if (isset($form['account'][$field])) {
-    return $form['account'][$field];
+function &_genpass_get_form_item(array &$form, array $array_parents) {
+  foreach ($array_parents as $index => $parents) {
+    // If this is just a string, then function has been called with a single
+    // array instead of an array of arrays. Wrap in array and call again.
+    if (!is_array($parents)) {
+      return _genpass_get_form_item($form, [$array_parents]);
+    }
+
+    // Check this parent and return if found.
+    $exists = FALSE;
+    $form_item =& NestedArray::getValue($form, $parents, $exists);
+    if ($exists) {
+      return $form_item;
+    }
   }
-  else {
-    return $form[$field];
-  }
+
+  // No item found at any of the parent locations.
+  return NULL;
 }
 
 /**
@@ -185,7 +205,10 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
   // be missing when "Require email verification when a visitor creates an
   // account" is enabled in account settings.
   // @TODO Allow for the pass field to have different name and location.
-  $pass_item =& _genpass_get_form_item($form, 'pass');
+  $pass_item =& _genpass_get_form_item($form, [
+    ['account', 'pass'],
+    ['pass'],
+  ]);
   if (empty($pass_item)) {
     return;
   }
@@ -241,7 +264,10 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
     $mode = $form_settings['genpass_admin_mode'];
 
     // Help avoid obvious consequence of password being optional.
-    $notify_item =& _genpass_get_form_item($form, 'notify');
+    $notify_item =& _genpass_get_form_item($form, [
+      ['account', 'notify'],
+      ['notify'],
+    ]);
     if (!empty($notify_item)) {
       $notify_item['#description'] = new TranslatableMarkup('This is recommended when auto-generating the password; otherwise, neither you nor the new user will know the password.');
     }
@@ -327,7 +353,10 @@ function genpass_register_validate($form, FormStateInterface &$form_state) {
 
     // Generate and set password.
     $pass = \Drupal::service('password_generator')->generate();
-    $pass_item =& _genpass_get_form_item($form, 'pass');
+    $pass_item =& _genpass_get_form_item($form, [
+      ['account', 'pass'],
+      ['pass'],
+    ]);
     $form_state->setValueForElement($pass_item, $pass);
 
     $display = $form_state->getValue('genpass_display');
