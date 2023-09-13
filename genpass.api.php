@@ -24,6 +24,8 @@ function hook_genpass_user_forms() {
       'genpass_mode' => GenpassInterface::PASSWORD_RESTRICTED,
       'genpass_admin_mode' => GenpassInterface::PASSWORD_ADMIN_HIDE,
       'genpass_display' => GenpassInterface::PASSWORD_DISPLAY_USER,
+      'genpass_password_field' => [['profile', 'password']],
+      'genpass_notify_item' => [['not', 'applicable']],
     ],
   ];
 }
