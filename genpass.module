@@ -6,6 +6,7 @@
  */
 
 use Drupal\Component\Utility\NestedArray;
+use Drupal\Core\Cache\Cache;
 use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Entity\EntityFormInterface;
 use Drupal\Core\Form\FormStateInterface;
@@ -40,11 +41,11 @@ function genpass_help($route_name, RouteMatchInterface $route_match) {
  * @param array $array_parents
  *   An array or parents arrays to try.
  *
- * @return array|NULL
+ * @return array|null
  *   The located form item, or NULL if not found.
  */
 function &_genpass_get_form_item(array &$form, array $array_parents) {
-  foreach ($array_parents as $index => $parents) {
+  foreach ($array_parents as $parents) {
     // If this is just a string, then function has been called with a single
     // array instead of an array of arrays. Wrap in array and call again.
     if (!is_array($parents)) {
@@ -305,7 +306,7 @@ function genpass_user_admin_settings_submit($form, FormStateInterface $form_stat
     )->save();
 
   // Flush cache on settings change to update genpass_user_forms content.
-  \Drupal\Core\Cache\Cache::invalidateTags(['genpass']);
+  Cache::invalidateTags(['genpass']);
 }
 
 /**
@@ -440,7 +441,7 @@ function genpass_genpass_user_forms() {
 /**
  * Build the genpass_user_forms configuration array.
  *
- * @param boolean $reset
+ * @param bool $reset
  *   Ignoring any caching and rebuild genpass_user_forms.
  *
  * @return array
@@ -455,7 +456,7 @@ function _genpass_get_user_forms($reset = FALSE) {
   }
 
   // Get pre-calculated form ids and settings from cache. Use default cache
-  // because this is not
+  // because this is not critical enough to be included in discovery.
   $cache_default = \Drupal::cache('default');
   $cid = 'genpass:user_forms';
   if (!$reset && ($item = $cache_default->get($cid, FALSE)) !== FALSE) {
@@ -546,6 +547,7 @@ function _genpass_valid_intf_value(string $variable, int $value, int $default) {
         case GenpassInterface::PASSWORD_OPTIONAL:
         case GenpassInterface::PASSWORD_RESTRICTED:
           return $value;
+
         default:
           // Recurse to self to ensure default is also valid.
           return _genpass_valid_intf_value(
@@ -555,11 +557,13 @@ function _genpass_valid_intf_value(string $variable, int $value, int $default) {
           );
       }
       break;
+
     case 'genpass_admin_mode':
       switch ($value) {
         case GenpassInterface::PASSWORD_ADMIN_SHOW:
         case GenpassInterface::PASSWORD_ADMIN_HIDE:
           return $value;
+
         default:
           // Recurse to self to ensure default is also valid.
           return _genpass_valid_intf_value(
@@ -569,6 +573,7 @@ function _genpass_valid_intf_value(string $variable, int $value, int $default) {
           );
       }
       break;
+
     case 'genpass_display':
       switch ($value) {
         case GenpassInterface::PASSWORD_DISPLAY_NONE:
@@ -576,6 +581,7 @@ function _genpass_valid_intf_value(string $variable, int $value, int $default) {
         case GenpassInterface::PASSWORD_DISPLAY_USER:
         case GenpassInterface::PASSWORD_DISPLAY_BOTH:
           return $value;
+
         default:
           // Recurse to self to ensure default is also valid.
           return _genpass_valid_intf_value(
@@ -585,6 +591,7 @@ function _genpass_valid_intf_value(string $variable, int $value, int $default) {
           );
       }
       break;
+
     default:
       // An invalid variable is a fatal developer issue.
       throw new \InvalidArgumentException('Unknown variable: ' . $variable);

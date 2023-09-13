@@ -6,7 +6,6 @@ use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Password\PasswordGeneratorInterface;
-use Drupal\genpass\InvalidCharacterSetsException;
 
 /**
  * Provides the genpass password generator.
