@@ -204,11 +204,10 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
   // Password field must exist on this form for it to be altered. THis can
   // be missing when "Require email verification when a visitor creates an
   // account" is enabled in account settings.
-  // @TODO Allow for the pass field to have different name and location.
-  $pass_item =& _genpass_get_form_item($form, [
-    ['account', 'pass'],
-    ['pass'],
-  ]);
+  $pass_item =& _genpass_get_form_item(
+    $form,
+    $form_settings['genpass_password_field']
+  );
   if (empty($pass_item)) {
     return;
   }
@@ -250,11 +249,10 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
   $form['#validate'][] = 'genpass_register_validate';
 
   // Pass settings to validation function.
-  $variables = ['genpass_mode', 'genpass_admin_mode', 'genpass_display'];
-  foreach ($variables as $variable) {
+  foreach ($form_settings as $variable => $value) {
     $form[$variable] = [
       '#type' => 'value',
-      '#value' => $form_settings[$variable],
+      '#value' => $value,
     ];
   }
 
@@ -264,10 +262,10 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
     $mode = $form_settings['genpass_admin_mode'];
 
     // Help avoid obvious consequence of password being optional.
-    $notify_item =& _genpass_get_form_item($form, [
-      ['account', 'notify'],
-      ['notify'],
-    ]);
+    $notify_item =& _genpass_get_form_item(
+      $form,
+      $form_settings['genpass_notify_item']
+    );
     if (!empty($notify_item)) {
       $notify_item['#description'] = new TranslatableMarkup('This is recommended when auto-generating the password; otherwise, neither you nor the new user will know the password.');
     }
@@ -353,10 +351,8 @@ function genpass_register_validate($form, FormStateInterface &$form_state) {
 
     // Generate and set password.
     $pass = \Drupal::service('password_generator')->generate();
-    $pass_item =& _genpass_get_form_item($form, [
-      ['account', 'pass'],
-      ['pass'],
-    ]);
+    $password_location = $form_state->getValue('genpass_password_field');
+    $pass_item =& _genpass_get_form_item($form, $password_location);
     $form_state->setValueForElement($pass_item, $pass);
 
     $display = $form_state->getValue('genpass_display');
@@ -412,15 +408,27 @@ function genpass_genpass_user_forms() {
   // Provide the forms this module normally alters via same hook.
   $settings = \Drupal::config('genpass.settings');
   $common_settings_array = [
-    'genpass_mode'
-      => $settings->get('genpass_mode')
-      ?? GenpassInterface::PASSWORD_RESTRICTED,
-    'genpass_admin_mode'
-      => $settings->get('genpass_admin_mode')
-      ?? GenpassInterface::PASSWORD_ADMIN_SHOW,
-    'genpass_display'
-      => $settings->get('genpass_display')
-      ?? GenpassInterface::PASSWORD_DISPLAY_NONE,
+
+    // User password entry.
+    'genpass_mode' => $settings->get('genpass_mode'),
+
+    // Admin password entry.
+    'genpass_admin_mode' => $settings->get('genpass_admin_mode'),
+
+    // Generated password display.
+    'genpass_display' => $settings->get('genpass_display'),
+
+    // Password field parents arrays.
+    'genpass_password_field' => [
+      ['account', 'pass'],
+      ['pass'],
+    ],
+
+    // Notification field to add admin hint.
+    'genpass_notify_item' => [
+      ['account', 'notify'],
+      ['notify'],
+    ],
   ];
 
   return [
@@ -458,22 +466,47 @@ function _genpass_get_user_forms($reset = FALSE) {
 
   // Rebuild as not present in cache or reset.
   $module_handler = \Drupal::moduleHandler();
-  $genpass_user_forms = $module_handler->invokeAll('genpass_user_forms');
+  $build_genpass_user_forms = $module_handler->invokeAll('genpass_user_forms');
 
   // Allow other modules to then alter the initial values.
-  $module_handler->alter('genpass_user_forms', $genpass_user_forms);
+  $module_handler->alter('genpass_user_forms', $build_genpass_user_forms);
 
-  // Ensure every form id in list has the 3 required values.
-  $variables = ['genpass_mode', 'genpass_admin_mode', 'genpass_display'];
-  foreach ($genpass_user_forms as $form_id => $form_settings) {
-    foreach ($variables as $variable) {
-      // The -1 is a very much on purpose invalid value so that the function
+  // Rebuild the entire form ids and settings array; keep only known settings.
+  $genpass_user_forms = [];
+
+  // Required settings to include in every entry. Array vars have default value.
+  $intf_vars = ['genpass_mode', 'genpass_admin_mode', 'genpass_display'];
+  $array_vars = [
+    'genpass_password_field' => [
+      ['account', 'pass'],
+      ['pass'],
+    ],
+    'genpass_notify_item' => [
+      ['account', 'notify'],
+      ['notify'],
+    ],
+  ];
+
+  // Ensure every form id in list has the required settings or defaults.
+  foreach ($build_genpass_user_forms as $form_id => $form_settings) {
+    foreach ($intf_vars as $variable) {
+      // The -1 is a very much an on purpose invalid value so that the function
       // returns us the correct default if needed.
-      $genpass_user_forms[$form_id][$variable] = _genpass_valid_value(
+      $genpass_user_forms[$form_id][$variable] = _genpass_valid_intf_value(
         $variable,
         $form_settings[$variable],
         -1
       );
+    }
+
+    // Add default password field and notify item if missing.
+    foreach ($array_vars as $var => $default) {
+      if (!empty($form_settings[$var]) && is_array($form_settings[$var])) {
+        $genpass_user_forms[$form_id][$var] = $form_settings[$var];
+      }
+      else {
+        $genpass_user_forms[$form_id][$var] = $default;
+      }
     }
   }
 
@@ -490,7 +523,7 @@ function _genpass_get_user_forms($reset = FALSE) {
 }
 
 /**
- * Return valid value or default if the given value is valid.
+ * Return valid interface value or given default if the value is valid.
  *
  * @param string $variable
  *   One of genpass_mode, genpass_admin_mode, or genpass_display.
@@ -500,12 +533,12 @@ function _genpass_get_user_forms($reset = FALSE) {
  *   Value to return if value above is invalid or not set.
  *
  * @return int
- *   The given value or corrected default.
+ *   The given value, valid default, or fallback known good value.
  *
  * @throws \InvalidArgumentException
  *   If the given variable name is not valid.
  */
-function _genpass_valid_value(string $variable, int $value, int $default) {
+function _genpass_valid_intf_value(string $variable, int $value, int $default) {
   switch ($variable) {
     case 'genpass_mode':
       switch ($value) {
@@ -515,7 +548,7 @@ function _genpass_valid_value(string $variable, int $value, int $default) {
           return $value;
         default:
           // Recurse to self to ensure default is also valid.
-          return _genpass_valid_value(
+          return _genpass_valid_intf_value(
             $variable,
             $default,
             GenpassInterface::PASSWORD_RESTRICTED
@@ -529,7 +562,7 @@ function _genpass_valid_value(string $variable, int $value, int $default) {
           return $value;
         default:
           // Recurse to self to ensure default is also valid.
-          return _genpass_valid_value(
+          return _genpass_valid_intf_value(
             $variable,
             $default,
             GenpassInterface::PASSWORD_ADMIN_SHOW
@@ -545,7 +578,7 @@ function _genpass_valid_value(string $variable, int $value, int $default) {
           return $value;
         default:
           // Recurse to self to ensure default is also valid.
-          return _genpass_valid_value(
+          return _genpass_valid_intf_value(
             $variable,
             $default,
             GenpassInterface::PASSWORD_DISPLAY_NONE
