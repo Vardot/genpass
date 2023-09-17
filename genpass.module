@@ -134,115 +134,117 @@ function &_genpass_get_form_item(&$form, $field) {
 }
 
 /**
+ * Implements hook_form_FORM_ID_alter().
+ */
+function genpass_form_user_admin_settings_alter(&$form, FormStateInterface $form_state, $form_id) {
+
+  // Place genpass configuration details above the system emails accordion,
+  // and move the notification email to be with them.
+  $form['mail_notification_address']['#weight'] = 8;
+  $form['email']['#weight'] = 10;
+
+  $form['genpass_config_registration'] = [
+    '#type' => 'details',
+    '#title' => t('Generate Password - User Account Registration'),
+    '#description' => t('Options to alter the password entry field on Admin "Add user" form and User Registration form. A form must have the possibility of password entry for these settings to be relevant. If the "<a href="@url">Require email verification when a visitor creates an account</a>" is enabled, the password field is not added to user registration form, and this module cannot alter it.', [
+      '@url' => Url::fromRoute(
+        'entity.user.admin_form', [],
+        ['fragment' => 'edit-user-email-verification']
+      )->toString(),
+    ]),
+    '#open' => TRUE,
+    '#weight' => 5,
+  ];
+
+  $settings = \Drupal::config('genpass.settings');
+
+  $form['genpass_config_registration']['genpass_mode'] = [
+    '#type' => 'radios',
+    '#title' => t('User password entry'),
+    '#default_value' => $settings->get('genpass_mode'),
+    '#options' => [
+      GenpassInterface::PASSWORD_REQUIRED => t('Users <strong>must</strong> enter a password on registration. This is option is not available if e-mail verification is enabled.'),
+      GenpassInterface::PASSWORD_OPTIONAL => t('Users <strong>may</strong> enter a password on registration. If left empty, a random password will be generated. This is option is not available if e-mail verification is enabled.'),
+      GenpassInterface::PASSWORD_RESTRICTED => t('Users <strong>cannot</strong> enter a password on registration; a random password will be generated. This option is the only valid choice if e-mail verification is enabled above.'),
+    ],
+    '#description' => t(
+      'Choose a password handling mode for user the registration form. The setting "<a href="@url">Require email verification when a visitor creates an account</a>" being set precludes the first two options from working.', [
+        '@url' => Url::fromRoute(
+          'entity.user.admin_form', [],
+          ['fragment' => 'edit-user-email-verification']
+        )->toString(),
+      ]
+    ),
+  ];
+
+  $form['genpass_config_registration']['genpass_admin_mode'] = [
+    '#type' => 'radios',
+    '#title' => t('Admin password entry'),
+    '#default_value' => $settings->get('genpass_admin_mode'),
+    '#options' => [
+      GenpassInterface::PASSWORD_ADMIN_SHOW => t('Admins <strong>may</strong> set a password when creating or editing an account.'),
+      GenpassInterface::PASSWORD_ADMIN_HIDE => t('Admins <strong>cannot</strong> set a password when creating or editing an account.'),
+    ],
+    '#description' => t('Choose whether admins can set passwords. Admin can always set their own password.'),
+  ];
+
+  $form['genpass_config_registration']['genpass_display'] = [
+    '#type' => 'radios',
+    '#title' => t('Generated password display'),
+    '#default_value' => $settings->get('genpass_display'),
+    '#options' => [
+      GenpassInterface::PASSWORD_DISPLAY_NONE => t('Do not display.'),
+      GenpassInterface::PASSWORD_DISPLAY_ADMIN => t('Display when site administrators create new user accounts.'),
+      GenpassInterface::PASSWORD_DISPLAY_USER => t('Display when users create their own accounts.'),
+      GenpassInterface::PASSWORD_DISPLAY_BOTH => t('Display to both site administrators and users.'),
+    ],
+    '#description' => t('Whether or not the generated password should display after a user account is created via Admin Add Person, or User Registration Form.'),
+  ];
+
+  $form['genpass_config_generation'] = [
+    '#type' => 'details',
+    '#title' => t('Generate Password - Generation Parameters'),
+    '#description' => t('Parameters used for generation of passwords when a password field is present to be altered on the Admin Add user, or User registration forms.'),
+    '#open' => TRUE,
+    '#weight' => 6,
+  ];
+
+  // Provide a selection mechanism to choose the preferred algorithm for
+  // generating passwords. Any module which implements hook_password() is
+  // displayed here.
+  $form['genpass_config_generation']['genpass_algorithm'] = [
+    '#type' => 'radios',
+    '#title' => t('Password generation algorithm'),
+    '#default_value' => genpass_algorithm_module(),
+    '#options' => genpass_add_samples(
+      genpass_algorithm_modules(),
+      $settings->get('genpass_length')
+    ),
+    '#description' => t('If third party modules define a password generation algorithm, it can be selected as the one this module will use when a password field is displayed.'),
+  ];
+
+  $form['genpass_config_generation']['genpass_length'] = [
+    '#type' => 'number',
+    '#title' => t('Generated password length'),
+    '#default_value' => $settings->get('genpass_length'),
+    '#size' => 2,
+    '#maxlength' => 2,
+    '#min' => 5,
+    '#max' => 32,
+    '#step' => 1,
+    '#description' => t('Set the length of generated passwords here. Allowed range: 5 to 32.'),
+  ];
+
+  $form['#validate'][] = 'genpass_user_admin_settings_validate';
+  $form['#submit'][] = 'genpass_user_admin_settings_submit';
+}
+
+/**
  * Implements hook_form_alter().
  */
 function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
 
   switch ($form_id) {
-
-    // User admin settings form at admin/config/people/accounts.
-    case 'user_admin_settings':
-
-      // Place genpass configuration details above the system emails accordion,
-      // and move the notification email to be with them.
-      $form['mail_notification_address']['#weight'] = 8;
-      $form['email']['#weight'] = 10;
-
-      $form['genpass_config_registration'] = [
-        '#type' => 'details',
-        '#title' => t('Generate Password - User Account Registration'),
-        '#description' => t('Options to alter the password entry field on Admin "Add user" form and User Registration form. A form must have the possibility of password entry for these settings to be relevant. If the "<a href="@url">Require email verification when a visitor creates an account</a>" is enabled, the password field is not added to user registration form, and this module cannot alter it.', [
-          '@url' => Url::fromRoute(
-            'entity.user.admin_form', [],
-            ['fragment' => 'edit-user-email-verification']
-          )->toString(),
-        ]),
-        '#open' => TRUE,
-        '#weight' => 5,
-      ];
-
-      $settings = \Drupal::config('genpass.settings');
-
-      $form['genpass_config_registration']['genpass_mode'] = [
-        '#type' => 'radios',
-        '#title' => t('User password entry'),
-        '#default_value' => $settings->get('genpass_mode'),
-        '#options' => [
-          GenpassInterface::PASSWORD_REQUIRED => t('Users <strong>must</strong> enter a password on registration. This is option is not available if e-mail verification is enabled.'),
-          GenpassInterface::PASSWORD_OPTIONAL => t('Users <strong>may</strong> enter a password on registration. If left empty, a random password will be generated. This is option is not available if e-mail verification is enabled.'),
-          GenpassInterface::PASSWORD_RESTRICTED => t('Users <strong>cannot</strong> enter a password on registration; a random password will be generated. This option is the only valid choice if e-mail verification is enabled above.'),
-        ],
-        '#description' => t(
-          'Choose a password handling mode for user the registration form. The setting "<a href="@url">Require email verification when a visitor creates an account</a>" being set precludes the first two options from working.', [
-            '@url' => Url::fromRoute(
-              'entity.user.admin_form', [],
-              ['fragment' => 'edit-user-email-verification']
-            )->toString(),
-          ]
-        ),
-      ];
-
-      $form['genpass_config_registration']['genpass_admin_mode'] = [
-        '#type' => 'radios',
-        '#title' => t('Admin password entry'),
-        '#default_value' => $settings->get('genpass_admin_mode'),
-        '#options' => [
-          GenpassInterface::PASSWORD_ADMIN_SHOW => t('Admins <strong>may</strong> set a password when creating or editing an account.'),
-          GenpassInterface::PASSWORD_ADMIN_HIDE => t('Admins <strong>cannot</strong> set a password when creating or editing an account.'),
-        ],
-        '#description' => t('Choose whether admins can set passwords. Admin can always set their own password.'),
-      ];
-
-      $form['genpass_config_registration']['genpass_display'] = [
-        '#type' => 'radios',
-        '#title' => t('Generated password display'),
-        '#default_value' => $settings->get('genpass_display'),
-        '#options' => [
-          GenpassInterface::PASSWORD_DISPLAY_NONE => t('Do not display.'),
-          GenpassInterface::PASSWORD_DISPLAY_ADMIN => t('Display when site administrators create new user accounts.'),
-          GenpassInterface::PASSWORD_DISPLAY_USER => t('Display when users create their own accounts.'),
-          GenpassInterface::PASSWORD_DISPLAY_BOTH => t('Display to both site administrators and users.'),
-        ],
-        '#description' => t('Whether or not the generated password should display after a user account is created via Admin Add Person, or User Registration Form.'),
-      ];
-
-      $form['genpass_config_generation'] = [
-        '#type' => 'details',
-        '#title' => t('Generate Password - Generation Parameters'),
-        '#description' => t('Parameters used for generation of passwords when a password field is present to be altered on the Admin Add user, or User registration forms.'),
-        '#open' => TRUE,
-        '#weight' => 6,
-      ];
-
-      // Provide a selection mechanism to choose the preferred algorithm for
-      // generating passwords. Any module which implements hook_password() is
-      // displayed here.
-      $form['genpass_config_generation']['genpass_algorithm'] = [
-        '#type' => 'radios',
-        '#title' => t('Password generation algorithm'),
-        '#default_value' => genpass_algorithm_module(),
-        '#options' => genpass_add_samples(
-          genpass_algorithm_modules(),
-          $settings->get('genpass_length')
-        ),
-        '#description' => t('If third party modules define a password generation algorithm, it can be selected as the one this module will use when a password field is displayed.'),
-      ];
-
-      $form['genpass_config_generation']['genpass_length'] = [
-        '#type' => 'number',
-        '#title' => t('Generated password length'),
-        '#default_value' => $settings->get('genpass_length'),
-        '#size' => 2,
-        '#maxlength' => 2,
-        '#min' => 5,
-        '#max' => 32,
-        '#step' => 1,
-        '#description' => t('Set the length of generated passwords here. Allowed range: 5 to 32.'),
-      ];
-
-      $form['#validate'][] = 'genpass_user_admin_settings_validate';
-      $form['#submit'][] = 'genpass_user_admin_settings_submit';
-      break;
 
     // User registration form at admin/people/create.
     case 'user_register_form':
