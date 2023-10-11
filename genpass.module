@@ -20,14 +20,28 @@ use Drupal\genpass\GenpassInterface;
  * Implements hook_help().
  */
 function genpass_help($route_name, RouteMatchInterface $route_match) {
-  $output = '';
-  switch ($route_name) {
-    case 'help.page.genpass':
-      $output .= '<h3>' . new TranslatableMarkup('About GenPass (Generate Password)') . '</h3>';
-      $output .= '<p>' . new TranslatableMarkup('The GenPass module provides a tool for generating strong and secure passwords during User registration and Admin User Creation. There are options to choose the length of password and who will be provided the password generated. Admins can be restricted from entering or setting user passwords.') . '</p>';
-      break;
+
+  if ($route_name == 'help.page.genpass') {
+    return implode("\n", [
+      '<h3>',
+      new TranslatableMarkup('About GenPass (Generate Password)'),
+      '</h3>', '<p>',
+      new TranslatableMarkup('The GenPass module provides a tool for generating strong and secure passwords during User registration and Admin User Creation. There are options to choose the length of password and who will be provided the password generated. Admins can be restricted from entering or setting user passwords.'),
+      '</p>', '<h4>',
+      new TranslatableMarkup('Replacement Password Generating Service'),
+      '</h4>', '<p>',
+      new TranslatableMarkup('The Drupal Core DefaultPasswordGenerator service can be replaced by the GenpassPasswordGenerator service to allow for more special characters to be included in the password by default, the ability to alter those characters sets (see below), and for at least one character from each set to be guaranteed to be included in the new password.'),
+      '</p>', '<h4>',
+      new TranslatableMarkup('Altering Password Character sets'),
+      '</h4>', '<p>',
+      new TranslatableMarkup('If the GenPass password generator is enabled, the characters used to generate passwords can be altered by a module implementing hook_genpass_character_sets_alter.'),
+      '</p>', '<h4>',
+      new TranslatableMarkup('Token integration'),
+      '</h4>', '<p>',
+      new TranslatableMarkup('Genpass adds back in the tokens [user:password] and [account:password], available in the user notification email template.'),
+      '</p>',
+    ]);
   }
-  return $output;
 }
 
 /**
