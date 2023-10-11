@@ -81,15 +81,17 @@ class GenpassPasswordGenerator implements PasswordGeneratorInterface {
   /**
    * Generates a password from chracters sets of requested length.
    *
-   * Password is guaranteed to have at least one character from each chracter
-   * set. Minimum password length is the number of character sets used or 5,
-   * whichever is the greater.
+   * If not enabled, the inner service with be used to generate the password
+   * with the addition of using the configured password length.
+   * When Genpass override enabled, password is guaranteed to have at least one
+   * character from each chracter set. Minimum password length is the number of
+   * character sets used or 5, whichever is the greater.
    *
    * @param int $length
    *   (optional) The length of the password.
    *
    * @return string
-   *   The password.
+   *   The generated password.
    *
    * @throws Drupal\genpass\InvalidCharacterSetsException
    *   After allowing other modules to alter the character sets, an error is
@@ -154,7 +156,9 @@ class GenpassPasswordGenerator implements PasswordGeneratorInterface {
     if (!empty($this->allowedChars)) {
       // Must check length is sane if different from initial setup.
       if (strlen($this->allowedChars) < $length) {
-        throw new InvalidCharacterSetsException('Not enough source characters to generate a password.');
+        throw new InvalidCharacterSetsException(
+          'Not enough source characters to generate a password.'
+        );
       }
 
       return;
@@ -195,11 +199,15 @@ class GenpassPasswordGenerator implements PasswordGeneratorInterface {
 
     // Do sanity checks on the altered characters sets.
     if (!is_array($character_sets)) {
-      throw new InvalidCharacterSetsException('Characters sets altered to longer be a keyed array of character sets.');
+      throw new InvalidCharacterSetsException(
+        'Characters sets altered to longer be a keyed array of character sets.'
+      );
     }
     $allowed_chars = implode('', $character_sets);
     if (strlen($allowed_chars) < $length) {
-      throw new InvalidCharacterSetsException('Not enough source characters to generate a password.');
+      throw new InvalidCharacterSetsException(
+        'Not enough source characters to generate a password.'
+      );
     }
 
     // Set internal service state.

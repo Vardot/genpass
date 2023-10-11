@@ -161,8 +161,7 @@ function genpass_form_user_admin_settings_alter(&$form, FormStateInterface $form
     '#title' => new TranslatableMarkup('Generate Password - Service Replacement'),
     '#description' => '<p>' . implode("</p>\n<p>", [
       new TranslatableMarkup('Genpass provides <a href="@genpass_gen_url">GenpassPasswordGenerator</a> as a replacement to the Drupal Core <a href="@core_gen_url">DefaultPasswordGenerator</a> to generate passwords. To compare the generation code, click the class names.', [
-        // @todo Update this URL as needed prior to release.
-        '@genpass_gen_url' => 'https://git.drupalcode.org/project/genpass/-/tree/2.0.x/src/GenpassPasswordGenerator.php#L118-138',
+        '@genpass_gen_url' => 'https://git.drupalcode.org/project/genpass/-/tree/2.0.x/src/GenpassPasswordGenerator.php#L119-139',
         '@core_gen_url' => 'https://git.drupalcode.org/project/drupal/-/blob/11.x/core/lib/Drupal/Core/Password/DefaultPasswordGenerator.php#L29-40',
       ]),
       new TranslatableMarkup('The Genpass generator uses more special characters, and guarantees that at least one character from each of the four sets is included in the generated password: upper and lower case letters, digits, and special characters. The <a href="@cs_url">character sets</a> can be altered with a module implementing <a href="@hook_url">hook_genpass_character_sets_alter</a>.', [
