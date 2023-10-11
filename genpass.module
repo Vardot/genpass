@@ -39,7 +39,7 @@ function genpass_help($route_name, RouteMatchInterface $route_match) {
  * @param array $form
  *   The form array.
  * @param array $array_parents
- *   An array or parents arrays to try.
+ *   An array of parents arrays to try.
  *
  * @return array|null
  *   The located form item, or NULL if not found.
@@ -201,7 +201,7 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
   // Settings for this form id.
   $form_settings = $genpass_user_forms[$form_id];
 
-  // Password field must exist on this form for it to be altered. THis can
+  // Password field must exist on this form for it to be altered. This can
   // be missing when "Require email verification when a visitor creates an
   // account" is enabled in account settings.
   $pass_item =& _genpass_get_form_item(
@@ -216,7 +216,7 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
   $current_user = \Drupal::currentUser();
   $is_admin = $current_user->hasPermission('administer users');
 
-  // Existing entities can always access the password field unless user in an
+  // Existing entities can always access the password field unless user is an
   // admin, and they are not looking at their own.
   $form_object = $form_state->getFormObject();
   if (empty($form_object) || !($form_object instanceof EntityFormInterface)) {
