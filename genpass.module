@@ -205,7 +205,7 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
 
   // Use cached values to avoid rebuilding settings and form ids on every form
   // related operation. form_alter is called often.
-  $genpass_user_forms = _genpass_get_user_forms($form_state);
+  $genpass_user_forms = _genpass_get_user_forms();
 
   // Only continue if the form_id is configured to alter.
   if (!isset($genpass_user_forms[$form_id])) {
