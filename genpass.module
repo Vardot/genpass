@@ -477,7 +477,6 @@ function _genpass_get_user_forms($reset = FALSE) {
   $cid = 'genpass:user_forms';
   if (!$reset && ($item = $cache_default->get($cid, FALSE)) !== FALSE) {
     // Return and set the static cached form ids data.
-    \Drupal::messenger()->addStatus('Using cached data.');
     return $genpass_user_forms = $item->data;
   }
 
