@@ -424,13 +424,16 @@ function genpass_genpass_user_forms() {
   $common_settings_array = [
 
     // User password entry.
-    'genpass_mode' => $settings->get('genpass_mode'),
+    'genpass_mode' => $settings->get('genpass_mode')
+      ?? GenpassInterface::PASSWORD_RESTRICTED,
 
     // Admin password entry.
-    'genpass_admin_mode' => $settings->get('genpass_admin_mode'),
+    'genpass_admin_mode' => $settings->get('genpass_admin_mode')
+      ?? GenpassInterface::PASSWORD_ADMIN_SHOW,
 
     // Generated password display.
-    'genpass_display' => $settings->get('genpass_display'),
+    'genpass_display' => $settings->get('genpass_display')
+      ?? GenpassInterface::PASSWORD_DISPLAY_NONE,
 
     // Password field parents arrays.
     'genpass_password_field' => [
