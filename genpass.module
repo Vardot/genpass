@@ -204,8 +204,12 @@ function genpass_form_user_admin_settings_alter(&$form, FormStateInterface $form
 function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
 
   // Use cached values to avoid rebuilding settings and form ids on every form
-  // related operation. form_alter is called often.
-  $genpass_user_forms = _genpass_get_user_forms();
+  // related operation. form_alter is called often. Static cache here instead
+  // of in the build function is significantly faster.
+  static $genpass_user_forms = FALSE;
+  if ($genpass_user_forms === FALSE) {
+    $genpass_user_forms = _genpass_get_user_forms();
+  }
 
   // Only continue if the form_id is configured to alter.
   if (!isset($genpass_user_forms[$form_id])) {
@@ -465,11 +469,8 @@ function genpass_genpass_user_forms() {
  *   keys are genpass_mode, genpass_admin_mode, and genpass_display.
  */
 function _genpass_get_user_forms($reset = FALSE) {
-  // Fast cache because form_alter can be called multiple times a page load.
-  static $genpass_user_forms = FALSE;
-  if (!$reset && $genpass_user_forms !== FALSE) {
-    return $genpass_user_forms;
-  }
+  // Static cache moved to hook_form_alter.
+  $genpass_user_forms = FALSE;
 
   // Get pre-calculated form ids and settings from cache. Use default cache
   // because this is not critical enough to be included in discovery.
