@@ -3,7 +3,7 @@
 Great utility module which makes the password field optional (or hidden)
 on the add new user page (admin & registration). If the password field is
 not set during registration, the system will generate a strong password.
-You can optionally display this password at the time it's created.
+You can optionally display this password at the time it is created.
 
 This module is useful to achieve compliance with PCI DSS requirement 8.2.6.
 
