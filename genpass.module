@@ -179,8 +179,8 @@ function genpass_form_user_admin_settings_alter(&$form, FormStateInterface $form
         '@core_gen_url' => 'https://git.drupalcode.org/project/drupal/-/blob/11.x/core/lib/Drupal/Core/Password/DefaultPasswordGenerator.php#L29-40',
       ]),
       new TranslatableMarkup('The Genpass generator uses more special characters, and guarantees that at least one character from each of the four sets is included in the generated password: upper and lower case letters, digits, and special characters. The <a href="@cs_url">character sets</a> can be altered with a module implementing <a href="@hook_url">hook_genpass_character_sets_alter</a>.', [
-        '@cs_url' => 'https://git.drupalcode.org/project/genpass/-/tree/2.0.x/src/GenpassPasswordGenerator.php#L174-185',
-        '@hook_url' => 'https://git.drupalcode.org/project/genpass/-/blob/2.0.x/genpass.api.php#L13-27',
+        '@cs_url' => 'https://git.drupalcode.org/project/genpass/-/tree/2.0.x/src/GenpassPasswordGenerator.php#L180-191',
+        '@hook_url' => 'https://git.drupalcode.org/project/genpass/-/blob/2.0.x/genpass.api.php#L13-31',
       ]),
       new TranslatableMarkup('When enabled, the GenpassPasswordGenerator will be used for all instances of password generation.'),
     ]) . '</p>',
