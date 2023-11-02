@@ -59,6 +59,9 @@ function genpass_help($route_name, RouteMatchInterface $route_match) {
  *   The located form item, or NULL if not found.
  */
 function &_genpass_get_form_item(array &$form, array $array_parents) {
+  // As this function returns a reference, what is returned must be a variable.
+  $form_item = NULL;
+
   foreach ($array_parents as $parents) {
     // If this is just a string, then function has been called with a single
     // array instead of an array of arrays. Wrap in array and call again.
@@ -75,7 +78,7 @@ function &_genpass_get_form_item(array &$form, array $array_parents) {
   }
 
   // No item found at any of the parent locations.
-  return NULL;
+  return $form_item;
 }
 
 /**
