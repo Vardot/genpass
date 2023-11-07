@@ -428,6 +428,7 @@ function genpass_genpass_user_forms() {
 
   // Provide the forms this module normally alters via same hook.
   $settings = \Drupal::config('genpass.settings');
+  // phpcs:disable
   $common_settings_array = [
 
     // User password entry.
@@ -454,6 +455,7 @@ function genpass_genpass_user_forms() {
       ['notify'],
     ],
   ];
+  // phpcs:enable
 
   return [
     'user_register_form' => $common_settings_array,
