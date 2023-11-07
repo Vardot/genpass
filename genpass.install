@@ -5,6 +5,7 @@
  * Updates for the genpass module.
  */
 
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\genpass\GenpassInterface;
 use Symfony\Component\Yaml\Yaml;
 
@@ -32,17 +33,33 @@ function genpass_update_8001(&$sandbox) {
 }
 
 /**
- * Enable "genpass_set_random_password" action.
+ * Add "genpass_set_random_password" action.
  */
 function genpass_update_8002(&$sandbox) {
+
+  // The action must not exist before attempting to install it as saving it via
+  // storage will cause a fatal error.
+  $action_storage = \Drupal::entityTypeManager()->getStorage('action');
+  $existing_action = $action_storage->load('genpass_set_random_password');
+  if (!empty($existing_action)) {
+    return new TranslatableMarkup(
+      'Action "Set new random password for user(s)" is already installed.'
+    );
+  }
 
   // Load the Action configuration.
   $id = 'system.action.genpass_set_random_password';
   $config_path = \Drupal::service('extension.list.module')->getPath('genpass');
   $config = Yaml::parseFile($config_path . '/config/optional/' . $id . '.yml');
 
-  // Write loaded config file into site configuration.
-  \Drupal::configFactory()->getEditable($id)->setData($config)->save(TRUE);
+  // Use action storage to create so that dependencies are properly registered.
+  $action_storage = \Drupal::entityTypeManager()->getStorage('action');
+  $new_action = $action_storage->create($config);
+  $new_action->save();
+
+  return new TranslatableMarkup(
+    'Action "Set new random password for user(s)" added.'
+  );
 }
 
 /**
