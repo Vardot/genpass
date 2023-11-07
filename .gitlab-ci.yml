@@ -53,7 +53,8 @@ include:
 
 
 # Set to 1 to opt in testing against the previous major Drupal core version.
-OPT_IN_TEST_PREVIOUS_MINOR: '1'
+# NB: Causes yaml invalid error in pipelines.
+#OPT_IN_TEST_PREVIOUS_MINOR: '1'
 
 # Set to 1 to opt in testing against the previous major Drupal core version.
 OPT_IN_TEST_NEXT_MINOR: '1'
