@@ -11,16 +11,6 @@ use Drupal\system\Entity\Action;
 use Symfony\Component\Yaml\Yaml;
 
 /**
- * Implements hook_uninstall().
- */
-function genpass_uninstall() {
-  // The action config installed via update 8002 does not reliably get
-  // removed during uninstall so remove it manually always.
-  $id = 'system.action.genpass_set_random_password';
-  \Drupal::configFactory()->getEditable($id)->delete();
-}
-
-/**
  * Remove configuration option "genpass_entropy".
  */
 function genpass_update_8001(&$sandbox) {
