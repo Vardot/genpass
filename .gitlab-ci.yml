@@ -54,9 +54,9 @@ include:
 
 variables:
     # Only test against the D9.5 core
-    _TARGET_CORE: '9.5.x'
+    _TARGET_CORE: '9.5.11'
     _TARGET_PHP: '8.1'
-    #SYMFONY_DEPRECATIONS_HELPER: weak
+    SYMFONY_DEPRECATIONS_HELPER: weak
 
 ###################################################################################
 #
