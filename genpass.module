@@ -240,7 +240,7 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
   // Existing entities can always access the password field unless user is an
   // admin, and they are not looking at their own.
   $form_object = $form_state->getFormObject();
-  if (empty($form_object) || !($form_object instanceof EntityFormInterface)) {
+  if (!($form_object instanceof EntityFormInterface)) {
     // EntityFormInterface implements getEntity() needed to obtain entity.
     \Drupal::logger('genpass')->warning(
       'Configured form id %form_id does not implement EntityFormInterface.', [
