@@ -52,29 +52,9 @@ include:
     # SKIP_ESLINT: '1'
     #
 
-    ################
-    # Opt in variables
-    #
-    # These variables allow you to opt in to specific jobs within the pipeline. The current minor is tested by default.
-    #
-    # It is CRITICAL that these variables are indented to the same level as the project above.
-    ################
-
-    # Set to 1 to opt in testing against the previous major Drupal core version.
-    OPT_IN_TEST_PREVIOUS_MINOR: '1'
-
-    # Set to 1 to opt in testing against the previous major Drupal core version.
-    #OPT_IN_TEST_NEXT_MINOR: '1'
-
-    # Set to 1 to opt in testing against the previous major Drupal core version.
-    OPT_IN_TEST_PREVIOUS_MAJOR: '1'
-
-    # Set to 1 to opt in testing against the next major Drupal core version.
-    #OPT_IN_TEST_NEXT_MAJOR: '1'
-
-    # Set to 1 to opt in testing against the maximum/latest supported version of PHP for the current stable version of Drupal.
-    #OPT_IN_TEST_MAX_PHP: '1'
-
+variables:
+    # Only test against the D9.5 core
+    _TARGET_CORE: '9.5.x'
 
 ###################################################################################
 #
