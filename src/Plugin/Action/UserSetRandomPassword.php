@@ -3,20 +3,21 @@
 namespace Drupal\genpass\Plugin\Action;
 
 use Drupal\Core\Action\ActionBase;
+use Drupal\Core\Action\Attribute\Action;
 use Drupal\Core\Password\PasswordGeneratorInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Session\AccountInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Generate and set new random password for user and display it.
- *
- * @Action(
- *   id = "genpass_set_random_password",
- *   label = @Translation("Set new random password"),
- *   type = "user"
- * )
  */
+#[Action(
+  id: 'genpass_set_random_password',
+  label: new TranslatableMarkup('Set new random password'),
+  type: 'user'
+)]
 class UserSetRandomPassword extends ActionBase implements ContainerFactoryPluginInterface {
 
   /**
