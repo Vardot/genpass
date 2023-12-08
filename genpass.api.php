@@ -53,6 +53,10 @@ function hook_genpass_user_forms_alter(array &$form_ids) {
 /**
  * Alter the character sets used in genpass_password().
  *
+ * The resulting altered character sets will be cached in the default bin
+ * using CACHE_PERMANENT. A full cache flush will be required for this to
+ * be called again, or flush the tag 'genpass'.
+ *
  * @param array $character_sets
  *   A array of strings which make up separate character sets.
  *

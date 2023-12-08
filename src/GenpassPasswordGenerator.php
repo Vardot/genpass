@@ -175,6 +175,9 @@ class GenpassPasswordGenerator implements PasswordGeneratorInterface {
 
       // Re-run init with values set to cause length exception if needed.
       $this->initCharacterSets($length);
+
+      // Use the cached values.
+      return;
     }
 
     // The allowed characters for the password divided into classes. Note that
