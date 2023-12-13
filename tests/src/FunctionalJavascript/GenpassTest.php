@@ -18,7 +18,6 @@ class GenpassTest extends BrowserTestBase {
    */
   protected static $modules = [
     'user',
-    'toolbar',
     'genpass',
   ];
 
@@ -43,7 +42,6 @@ class GenpassTest extends BrowserTestBase {
     parent::setUp();
 
     $permissions = [
-      'access toolbar',
       'view the administration theme',
       'administer account settings',
       'administer users',
