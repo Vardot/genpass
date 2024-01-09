@@ -202,16 +202,35 @@ function genpass_form_user_admin_settings_alter(&$form, FormStateInterface $form
 }
 
 /**
- * Implements hook_form_alter().
+ * Overriden implementation of hook_form_alter().
+ *
+ * @param array $form
+ *   Nested array of form elements that comprise the form.
+ * @param \Drupal\Core\Form\FormStateInterface $form_state
+ *   The current state of the form. The arguments that
+ *   \Drupal::formBuilder()->getForm() was originally called with are available
+ *   in the array $form_state->getBuildInfo()['args'].
+ * @param string $form_id
+ *   A string that is the unique ID of the form, set by
+ *   Drupal\Core\Form\FormInterface::getFormId().
+ * @param bool $reset
+ *   Clear static cache; used in testing.
  */
-function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id, $reset = FALSE) {
 
   // Use cached values to avoid rebuilding settings and form ids on every form
   // related operation. form_alter is called often. Static cache here instead
   // of in the build function is significantly faster.
   static $genpass_user_forms = FALSE;
-  if ($genpass_user_forms === FALSE) {
-    $genpass_user_forms = _genpass_get_user_forms();
+  if ($reset || $genpass_user_forms === FALSE) {
+    $genpass_user_forms = _genpass_get_user_forms($reset);
+  }
+
+  // The reset param is overloading a hook specifically used in testing and not
+  // to be used for any other purpose. If reset is called in such a way, return
+  // without altering anything.
+  if ($reset && $form_state == NULL) {
+    return;
   }
 
   // Only continue if the form_id is configured to alter.
