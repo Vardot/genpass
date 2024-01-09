@@ -238,32 +238,27 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
   $is_admin = $current_user->hasPermission('administer users');
 
   // Existing entities can always access the password field unless user is an
-  // admin, and they are not looking at their own.
+  // admin, and they are not looking at their own. This is only run when the
+  // form is of EntityFormInterface.
   $form_object = $form_state->getFormObject();
-  if (!($form_object instanceof EntityFormInterface)) {
-    // EntityFormInterface implements getEntity() needed to obtain entity.
-    \Drupal::logger('genpass')->warning(
-      'Configured form id %form_id does not implement EntityFormInterface.', [
-        '%form_id' => $form_id,
-      ]
-    );
-    return;
-  }
-  // Entity of type user is assumed here. Patches welcome to deal with other
-  // entity types if that ever comes to pass.
-  $form_user = $form_object->getEntity();
-  if ($form_user->id()) {
+  if ($form_object instanceof EntityFormInterface) {
 
-    // If admin is not looking at their own entity, hide the field.
-    if ($is_admin && $current_user->id() != $form_user->id()) {
-      if ($form_settings['genpass_admin_mode'] == GenpassInterface::PASSWORD_ADMIN_HIDE) {
-        $pass_item['#access'] = FALSE;
-        $pass_item['#required'] = FALSE;
+    // Entity of type user is assumed here. Patches welcome to deal with other
+    // entity types if that ever comes to pass.
+    $form_user = $form_object->getEntity();
+    if ($form_user->id()) {
+
+      // If admin is not looking at their own entity, hide the field.
+      if ($is_admin && $current_user->id() != $form_user->id()) {
+        if ($form_settings['genpass_admin_mode'] == GenpassInterface::PASSWORD_ADMIN_HIDE) {
+          $pass_item['#access'] = FALSE;
+          $pass_item['#required'] = FALSE;
+        }
       }
-    }
 
-    // No furhter changes are made on existing entities.
-    return;
+      // No furhter changes are made on existing entities.
+      return;
+    }
   }
 
   // Add validation function, where password may get set.
