@@ -21,5 +21,8 @@
     "source": "https://git.drupalcode.org/project/genpass"
   },
   "license": "GPL-2.0-or-later",
-  "minimum-stability": "dev"
+  "minimum-stability": "dev",
+  "require": {
+    "php": ">=8.0.0"
+  }
 }
