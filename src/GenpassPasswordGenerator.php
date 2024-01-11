@@ -13,34 +13,6 @@ use Drupal\Core\Password\PasswordGeneratorInterface;
 class GenpassPasswordGenerator implements PasswordGeneratorInterface {
 
   /**
-   * The overriden core DefaultPasswordGenerator service.
-   *
-   * @var \Drupal\Core\Password\PasswordGeneratorInterface
-   */
-  protected $corePasswordGenerator;
-
-  /**
-   * The cache.default service.
-   *
-   * @var \Drupal\Core\Cache\CacheBackendInterface
-   */
-  protected $cache;
-
-  /**
-   * Drupal\Core\Config\ConfigFactoryInterface definition.
-   *
-   * @var \Drupal\Core\Config\ConfigFactoryInterface
-   */
-  protected $configFactory;
-
-  /**
-   * Drupal\Core\Extension\ModuleHandlerInterface definition.
-   *
-   * @var \Drupal\Core\Extension\ModuleHandlerInterface
-   */
-  protected $moduleHandler;
-
-  /**
    * Character sets used to generate the password. Can be altered by hook.
    *
    * @var array
@@ -57,25 +29,21 @@ class GenpassPasswordGenerator implements PasswordGeneratorInterface {
   /**
    * Create a new instance of GenpassPasswordGenerator.
    *
-   * @param \Drupal\Core\Password\PasswordGeneratorInterface $password_generator_inner
-   *   The overriden core password service.
-   * @param \Drupal\Core\Cache\CacheBackendInterface $cache_default
+   * @param \Drupal\Core\Password\PasswordGeneratorInterface $corePasswordGenerator
+   *   The overriden core DefaultPasswordGenerator service.
+   * @param \Drupal\Core\Cache\CacheBackendInterface $cache
    *   The cache.default service.
-   * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
+   * @param \Drupal\Core\Config\ConfigFactoryInterface $configFactory
    *   The config.factory service.
-   * @param \Drupal\Core\Extension\ModuleHandlerInterface $module_handler
+   * @param \Drupal\Core\Extension\ModuleHandlerInterface $moduleHandler
    *   The module_handler service.
    */
   public function __construct(
-    PasswordGeneratorInterface $password_generator_inner,
-    CacheBackendInterface $cache_default,
-    ConfigFactoryInterface $config_factory,
-    ModuleHandlerInterface $module_handler
+    protected PasswordGeneratorInterface $corePasswordGenerator,
+    protected CacheBackendInterface $cache,
+    protected ConfigFactoryInterface $configFactory,
+    protected ModuleHandlerInterface $moduleHandler
   ) {
-    $this->corePasswordGenerator = $password_generator_inner;
-    $this->cache = $cache_default;
-    $this->configFactory = $config_factory;
-    $this->moduleHandler = $module_handler;
   }
 
   /**
