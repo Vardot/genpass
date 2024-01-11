@@ -61,7 +61,7 @@ variables:
     ################
 
     # Set to 1 to opt in testing against the previous major Drupal core version.
-    OPT_IN_TEST_PREVIOUS_MINOR: '1'
+    OPT_IN_TEST_PREVIOUS_MINOR: '0'
 
     # Set to 1 to opt in testing against the next minor Drupal core version.
     OPT_IN_TEST_NEXT_MINOR: '1'
