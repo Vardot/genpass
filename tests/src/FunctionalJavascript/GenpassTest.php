@@ -12,6 +12,11 @@ use Drupal\Tests\BrowserTestBase;
 class GenpassTest extends BrowserTestBase {
 
   /**
+   * {@inheritdoc}
+   */
+  protected $strictConfigSchema = TRUE;
+
+  /**
    * Modules to install.
    *
    * @var array
