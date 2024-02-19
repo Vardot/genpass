@@ -1,6 +1,5 @@
 name: Generate Password test
 description: Support module for Generate Password testing.
-core_version_requirement: ^10.2 || ^11
 type: module
 package: Testing
 dependencies:

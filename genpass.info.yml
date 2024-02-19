@@ -1,6 +1,5 @@
 name: Generate Password
 description: Generates a decent password when adding a new user.
-# Update tests/modules/genpass_test at the same time.
 core_version_requirement: ^10.2 || ^11
 type: module
 package: Administration
