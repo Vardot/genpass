@@ -21,13 +21,6 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 class UserSetRandomPassword extends ActionBase implements ContainerFactoryPluginInterface {
 
   /**
-   * The password generation service.
-   *
-   * @var \Drupal\Core\Password\PasswordGeneratorInterface
-   */
-  protected $passwordGenerator;
-
-  /**
    * Constructs a UserSetRandomPassword Action object.
    *
    * @param array $configuration
@@ -36,18 +29,16 @@ class UserSetRandomPassword extends ActionBase implements ContainerFactoryPlugin
    *   The plugin_id for the plugin instance.
    * @param mixed $plugin_definition
    *   The plugin implementation definition.
-   * @param \Drupal\Core\Password\PasswordGeneratorInterface $password_generator
+   * @param \Drupal\Core\Password\PasswordGeneratorInterface $passwordGenerator
    *   The password_generator service.
    */
   public function __construct(
     array $configuration,
     $plugin_id,
     $plugin_definition,
-    PasswordGeneratorInterface $password_generator
+    protected PasswordGeneratorInterface $passwordGenerator
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
-
-    $this->passwordGenerator = $password_generator;
   }
 
   /**
