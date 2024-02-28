@@ -7,8 +7,6 @@ services:
   genpass.password_generator:
     class: Drupal\genpass\GenpassPasswordGenerator
     decorates: password_generator
+    autowire: true
     arguments:
-      - '@genpass.password_generator.inner'
-      - '@cache.default'
-      - '@config.factory'
-      - '@module_handler'
+      $cache: '@cache.default'
