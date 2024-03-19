@@ -13,7 +13,7 @@ use Drupal\Core\Password\PasswordGeneratorInterface;
 class GenpassPasswordGenerator implements PasswordGeneratorInterface {
 
   /**
-   * The overriden core DefaultPasswordGenerator service.
+   * The overridden core DefaultPasswordGenerator service.
    *
    * @var \Drupal\Core\Password\PasswordGeneratorInterface
    */

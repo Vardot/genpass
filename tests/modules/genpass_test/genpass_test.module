@@ -73,7 +73,7 @@ function genpass_test_charset_get_alter_count() {
 }
 
 /**
- * Private state for altering charset testing paramters.
+ * Private state for altering charset testing parameters.
  *
  * @param bool $reset
  *   Set to TRUE to reset state to default.
@@ -215,7 +215,7 @@ function genpass_test_userform_get_alter_count() {
 }
 
 /**
- * Private state for altering userform testing paramters.
+ * Private state for altering userform testing parameters.
  *
  * @param bool $reset
  *   Set to TRUE to reset state to default.

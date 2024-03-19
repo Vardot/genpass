@@ -83,7 +83,7 @@ class PasswordTokenTest extends BrowserTestBase {
       '[account:password]' => $this->webUser->getPassword(),
     ];
 
-    // Replace the tokens in each input and compare to expected resuilt.
+    // Replace the tokens in each input and compare to expected result.
     foreach ($tests as $input => $expected) {
       $bubbleable_metadata = new BubbleableMetadata();
       $output = $token_service->replace(
@@ -102,7 +102,7 @@ class PasswordTokenTest extends BrowserTestBase {
       '[account:password]' => 'Your password',
     ];
 
-    // Replace the tokens in each input and compare to expected resuilt.
+    // Replace the tokens in each input and compare to expected result.
     foreach ($tests as $input => $expected) {
       $bubbleable_metadata = new BubbleableMetadata();
       $output = $token_service->replace(
