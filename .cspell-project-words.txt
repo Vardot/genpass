@@ -1,0 +1,13 @@
+# cspell: project specific dictionary
+
+# Project name.
+Genpass
+genpass
+
+# Internal variable names or references.
+changepass
+intf
+
+# Nouns.
+freenode
+starbow
