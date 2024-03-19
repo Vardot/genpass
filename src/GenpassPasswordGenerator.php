@@ -30,7 +30,7 @@ class GenpassPasswordGenerator implements PasswordGeneratorInterface {
    * Create a new instance of GenpassPasswordGenerator.
    *
    * @param \Drupal\Core\Password\PasswordGeneratorInterface $corePasswordGenerator
-   *   The overriden core DefaultPasswordGenerator service.
+   *   The overridden core DefaultPasswordGenerator service.
    * @param \Drupal\Core\Cache\CacheBackendInterface $cache
    *   The cache.default service.
    * @param \Drupal\Core\Config\ConfigFactoryInterface $configFactory
@@ -47,12 +47,12 @@ class GenpassPasswordGenerator implements PasswordGeneratorInterface {
   }
 
   /**
-   * Generates a password from chracters sets of requested length.
+   * Generates a password from characters sets of requested length.
    *
    * If not enabled, the inner service with be used to generate the password
    * with the addition of using the configured password length.
    * When Genpass override enabled, password is guaranteed to have at least one
-   * character from each chracter set. Minimum password length is the number of
+   * character from each character set. Minimum password length is the number of
    * character sets used or 5, whichever is the greater.
    *
    * @param int $length
@@ -108,7 +108,7 @@ class GenpassPasswordGenerator implements PasswordGeneratorInterface {
   }
 
   /**
-   * Inititalise and allow altering of the allowedChars for passwords.
+   * Initialise and allow altering of the allowedChars for passwords.
    *
    * @param int $length
    *   The length of password being requested so that minimum can be checked.
@@ -185,7 +185,7 @@ class GenpassPasswordGenerator implements PasswordGeneratorInterface {
     $this->characterSets = $character_sets;
     $this->allowedChars = $allowed_chars;
 
-    // Cache chracter sets.
+    // Cache character sets.
     $tags = ['genpass'];
     $this->cache->set(
       $cid,
