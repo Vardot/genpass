@@ -10,8 +10,9 @@ intf
 userform
 userforms
 
-# English spelling vs American
+# English spelling vs American.
 behaviour
+initialise
 
 # Nouns.
 freenode
