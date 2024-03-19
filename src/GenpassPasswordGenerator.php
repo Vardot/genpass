@@ -58,7 +58,7 @@ class GenpassPasswordGenerator implements PasswordGeneratorInterface {
    * Create a new instance of GenpassPasswordGenerator.
    *
    * @param \Drupal\Core\Password\PasswordGeneratorInterface $password_generator_inner
-       The overridden core password service.
+   *   The overridden core password service.
    * @param \Drupal\Core\Cache\CacheBackendInterface $cache_default
    *   The cache.default service.
    * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
