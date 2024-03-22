@@ -51,6 +51,8 @@ include:
     # variables:
     # SKIP_ESLINT: '1'
     #
+    # Turn off CSpell during validation.
+    # SKIP_CSPELL: '1'
 
 variables:
 
