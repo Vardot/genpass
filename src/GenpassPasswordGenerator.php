@@ -42,7 +42,7 @@ class GenpassPasswordGenerator implements PasswordGeneratorInterface {
     protected PasswordGeneratorInterface $corePasswordGenerator,
     protected CacheBackendInterface $cache,
     protected ConfigFactoryInterface $configFactory,
-    protected ModuleHandlerInterface $moduleHandler
+    protected ModuleHandlerInterface $moduleHandler,
   ) {
   }
 

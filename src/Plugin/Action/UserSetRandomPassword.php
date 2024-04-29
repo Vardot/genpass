@@ -36,7 +36,7 @@ class UserSetRandomPassword extends ActionBase implements ContainerFactoryPlugin
     array $configuration,
     $plugin_id,
     $plugin_definition,
-    protected PasswordGeneratorInterface $passwordGenerator
+    protected PasswordGeneratorInterface $passwordGenerator,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
   }
@@ -48,7 +48,7 @@ class UserSetRandomPassword extends ActionBase implements ContainerFactoryPlugin
     ContainerInterface $container,
     array $configuration,
     $plugin_id,
-    $plugin_definition
+    $plugin_definition,
   ) {
     return new static(
       $configuration,
