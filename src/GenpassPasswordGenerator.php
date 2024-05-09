@@ -65,6 +65,8 @@ class GenpassPasswordGenerator implements PasswordGeneratorInterface {
    *   The config.factory service.
    * @param \Drupal\Core\Extension\ModuleHandlerInterface $module_handler
    *   The module_handler service.
+   *
+   * @phpcs:disable Drupal.Functions.MultiLineFunctionDeclaration.MissingTrailingComma
    */
   public function __construct(
     PasswordGeneratorInterface $password_generator_inner,
@@ -72,6 +74,7 @@ class GenpassPasswordGenerator implements PasswordGeneratorInterface {
     ConfigFactoryInterface $config_factory,
     ModuleHandlerInterface $module_handler
   ) {
+    // phpcs:enable
     $this->corePasswordGenerator = $password_generator_inner;
     $this->cache = $cache_default;
     $this->configFactory = $config_factory;

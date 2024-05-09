@@ -37,6 +37,8 @@ class UserSetRandomPassword extends ActionBase implements ContainerFactoryPlugin
    *   The plugin implementation definition.
    * @param \Drupal\Core\Password\PasswordGeneratorInterface $password_generator
    *   The password_generator service.
+   *
+   * @phpcs:disable Drupal.Functions.MultiLineFunctionDeclaration.MissingTrailingComma
    */
   public function __construct(
     array $configuration,
@@ -44,6 +46,7 @@ class UserSetRandomPassword extends ActionBase implements ContainerFactoryPlugin
     $plugin_definition,
     PasswordGeneratorInterface $password_generator
   ) {
+    // phpcs:enable
     parent::__construct($configuration, $plugin_id, $plugin_definition);
 
     $this->passwordGenerator = $password_generator;
@@ -51,6 +54,8 @@ class UserSetRandomPassword extends ActionBase implements ContainerFactoryPlugin
 
   /**
    * {@inheritdoc}
+   *
+   * @phpcs:disable Drupal.Functions.MultiLineFunctionDeclaration.MissingTrailingComma
    */
   public static function create(
     ContainerInterface $container,
@@ -58,6 +63,7 @@ class UserSetRandomPassword extends ActionBase implements ContainerFactoryPlugin
     $plugin_id,
     $plugin_definition
   ) {
+    // phpcs:enable
     return new static(
       $configuration,
       $plugin_id,
