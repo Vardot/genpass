@@ -27,16 +27,7 @@ class GenpassPasswordGenerator implements PasswordGeneratorInterface {
   protected $allowedChars = NULL;
 
   /**
-   * Create a new instance of GenpassPasswordGenerator.
-   *
-   * @param \Drupal\Core\Password\PasswordGeneratorInterface $corePasswordGenerator
-   *   The overridden core DefaultPasswordGenerator service.
-   * @param \Drupal\Core\Cache\CacheBackendInterface $cache
-   *   The cache.default service.
-   * @param \Drupal\Core\Config\ConfigFactoryInterface $configFactory
-   *   The config.factory service.
-   * @param \Drupal\Core\Extension\ModuleHandlerInterface $moduleHandler
-   *   The module_handler service.
+   * Constructs a new GenpassPasswordGenerator object.
    */
   public function __construct(
     protected PasswordGeneratorInterface $corePasswordGenerator,
