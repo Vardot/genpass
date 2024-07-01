@@ -33,8 +33,6 @@ genpass.settings:
     genpass_override_core:
       type: boolean
       label: Override core DefaultPasswordGenerator
-    constraints:
-      FullyValidatable: ~
 
 action.configuration.genpass_set_random_password:
   type: action_configuration_default
