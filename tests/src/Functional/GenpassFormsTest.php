@@ -1,6 +1,6 @@
 <?php
 
-namespace Drupal\Tests\genpass\FunctionalJavascript;
+namespace Drupal\Tests\genpass\Functional;
 
 use Drupal\Tests\BrowserTestBase;
 

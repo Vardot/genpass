@@ -16,6 +16,8 @@ genpass.settings:
         Range:
           min: 0
           max: 2
+        GenpassMode:
+          operationMode: 'genpass_mode'
     genpass_admin_mode:
       type: integer
       label: Administrator's ability to set password for edit/create users

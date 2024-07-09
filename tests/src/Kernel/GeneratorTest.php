@@ -32,7 +32,7 @@ class GeneratorTest extends KernelTestBase {
    *
    * @var string
    *
-   * @see https://git.drupalcode.org/project/drupal/-/blob/11.x/core/lib/Drupal/Core/Password/DefaultPasswordGenerator.php#L18
+   * @see https://git.drupalcode.org/project/drupal/-/blob/11.x/core/lib/Drupal/Core/Password/DefaultPasswordGenerator.php#L20
    */
   protected $coreAllowedChars = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -48,7 +48,7 @@ class GeneratorTest extends KernelTestBase {
    *
    * @var array
    *
-   * @see https://git.drupalcode.org/project/genpass/-/blob/2.0.x/src/GenpassPasswordGenerator.php#L189-L194
+   * @see https://git.drupalcode.org/project/genpass/-/blob/2.0.x/src/GenpassPasswordGenerator.php#L192-L197
    */
   protected $genpassCharacterSets = [
     'lower_letters' => 'abcdefghijkmnopqrstuvwxyz',

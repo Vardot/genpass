@@ -82,6 +82,15 @@ function &_genpass_get_form_item(array &$form, array $array_parents) {
 }
 
 /**
+ * Implements hook_config_schema_info_alter().
+ */
+function genpass_config_schema_info_alter(&$definitions) {
+  // Add the GenpassMode constraint to verify_mail config to allow interlock.
+  $definitions['user.settings']['mapping']['verify_mail']['constraints']['GenpassMode']
+    = ['operationMode' => 'verify_mail'];
+}
+
+/**
  * Implements hook_form_FORM_ID_alter().
  *
  * User admin settings form at admin/config/people/accounts.
@@ -106,12 +115,10 @@ function genpass_form_user_admin_settings_alter(&$form, FormStateInterface $form
     '#weight' => 5,
   ];
 
-  $settings = \Drupal::config('genpass.settings');
-
   $form['genpass_config_registration']['genpass_mode'] = [
     '#type' => 'radios',
     '#title' => new TranslatableMarkup('User password entry'),
-    '#default_value' => $settings->get('genpass_mode'),
+    '#config_target' => 'genpass.settings:genpass_mode',
     '#options' => [
       GenpassInterface::PASSWORD_REQUIRED => new TranslatableMarkup('Users <strong>must</strong> enter a password on registration. This is option is not available if email verification is enabled.'),
       GenpassInterface::PASSWORD_OPTIONAL => new TranslatableMarkup('Users <strong>may</strong> enter a password on registration. If left empty, a random password will be generated. This is option is not available if email verification is enabled.'),
@@ -130,7 +137,7 @@ function genpass_form_user_admin_settings_alter(&$form, FormStateInterface $form
   $form['genpass_config_registration']['genpass_admin_mode'] = [
     '#type' => 'radios',
     '#title' => new TranslatableMarkup('Admin password entry'),
-    '#default_value' => $settings->get('genpass_admin_mode'),
+    '#config_target' => 'genpass.settings:genpass_admin_mode',
     '#options' => [
       GenpassInterface::PASSWORD_ADMIN_SHOW => new TranslatableMarkup('Admins <strong>may</strong> set a password when creating or editing an account.'),
       GenpassInterface::PASSWORD_ADMIN_HIDE => new TranslatableMarkup('Admins <strong>cannot</strong> set a password when creating or editing an account.'),
@@ -141,7 +148,7 @@ function genpass_form_user_admin_settings_alter(&$form, FormStateInterface $form
   $form['genpass_config_registration']['genpass_display'] = [
     '#type' => 'radios',
     '#title' => new TranslatableMarkup('Generated password display'),
-    '#default_value' => $settings->get('genpass_display'),
+    '#config_target' => 'genpass.settings:genpass_display',
     '#options' => [
       GenpassInterface::PASSWORD_DISPLAY_NONE => new TranslatableMarkup('Do not display.'),
       GenpassInterface::PASSWORD_DISPLAY_ADMIN => new TranslatableMarkup('Display when site administrators create new user accounts.'),
@@ -157,13 +164,12 @@ function genpass_form_user_admin_settings_alter(&$form, FormStateInterface $form
     '#description' => new TranslatableMarkup('Parameters used for generation of passwords using both DefaultPasswordGenerator and GenpassPasswordGenerator.'),
     '#open' => TRUE,
     '#weight' => 6,
-
   ];
 
   $form['genpass_config_generation']['genpass_length'] = [
     '#type' => 'number',
     '#title' => new TranslatableMarkup('Generated password length'),
-    '#default_value' => $settings->get('genpass_length'),
+    '#config_target' => 'genpass.settings:genpass_length',
     '#size' => 2,
     '#maxlength' => 2,
     '#min' => 5,
@@ -193,11 +199,10 @@ function genpass_form_user_admin_settings_alter(&$form, FormStateInterface $form
     'genpass_override_core' => [
       '#type' => 'checkbox',
       '#title' => new TranslatableMarkup('Use Genpass as Core password generator'),
-      '#default_value' => !empty($settings->get('genpass_override_core')),
+      '#config_target' => 'genpass.settings:genpass_override_core',
     ],
   ];
 
-  $form['#validate'][] = 'genpass_user_admin_settings_validate';
   $form['#submit'][] = 'genpass_user_admin_settings_submit';
 }
 
@@ -329,47 +334,9 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id, $r
  * Save admin settings for this module.
  */
 function genpass_user_admin_settings_submit($form, FormStateInterface $form_state) {
-  \Drupal::configFactory()->getEditable('genpass.settings')
-    ->set('genpass_length', $form_state->getValue('genpass_length'))
-    ->set('genpass_mode', $form_state->getValue('genpass_mode'))
-    ->set('genpass_admin_mode', $form_state->getValue('genpass_admin_mode'))
-    ->set('genpass_display', $form_state->getValue('genpass_display'))
-    ->set(
-      'genpass_override_core',
-      !empty($form_state->getValue('genpass_override_core'))
-    )->save();
 
   // Flush cache on settings change to update genpass_user_forms content.
   Cache::invalidateTags(['genpass']);
-}
-
-/**
- * User settings validation.
- */
-function genpass_user_admin_settings_validate($form, FormStateInterface &$form_state) {
-
-  // Validate length of password.
-  $length = $form_state->getValue('genpass_length');
-  if (!is_numeric($length) || $length < 5 || $length > 32) {
-    $form_state->setErrorByName('genpass_length', new TranslatableMarkup(
-      'The length of a generated password must be between 5 and 32.'
-    ));
-  }
-
-  // Email verification can only combine with a user not being able to enter
-  // a password. Use the value from form submission as value may have changed.
-  $core_verify_mail = $form_state->getValue('user_email_verification');
-  $user_can_enter_password = in_array($form_state->getValue('genpass_mode'), [
-    GenpassInterface::PASSWORD_REQUIRED,
-    GenpassInterface::PASSWORD_OPTIONAL,
-  ]);
-  if ($core_verify_mail && $user_can_enter_password) {
-    $form_state->setErrorByName('genpass_mode', new TranslatableMarkup(
-      'User password entry option chosen is not available when email verification is enabled.'
-    ));
-  }
-
-  return $form;
 }
 
 /**

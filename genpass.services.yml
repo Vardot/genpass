@@ -1,5 +1,12 @@
 services:
 
+  _defaults:
+    autowire: true
+
+  genpass.static_storage:
+    class: Drupal\genpass\ValidationInterlockHelper
+  Drupal\genpass\ValidationInterlockHelperInterface: '@genpass.static_storage'
+
   # This service decorates the core password_generator service. To use this
   # service, enable "Use Genpass as Core password generator" and then use
   # the password_generator service. It is not recommended to use this service
@@ -7,6 +14,5 @@ services:
   genpass.password_generator:
     class: Drupal\genpass\GenpassPasswordGenerator
     decorates: password_generator
-    autowire: true
     arguments:
       $cache: '@cache.default'
