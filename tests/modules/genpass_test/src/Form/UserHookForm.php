@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Drupal\genpass_test\Form;
 
 use Drupal\Core\Form\FormBase;

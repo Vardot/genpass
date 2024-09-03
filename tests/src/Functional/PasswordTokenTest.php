@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Drupal\Tests\genpass\Functional;
 
 use Drupal\Core\Render\BubbleableMetadata;

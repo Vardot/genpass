@@ -109,7 +109,7 @@ class GenpassPasswordGenerator implements PasswordGeneratorInterface {
    *   thrown if they are no longer viable for random passwords in a very
    *   simplistic way & check.
    */
-  protected function initCharacterSets(int $length) {
+  protected function initCharacterSets(int $length): void {
 
     // Check if already setup.
     if (!empty($this->allowedChars)) {

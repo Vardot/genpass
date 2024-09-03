@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Drupal\genpass_test;
 
 use Drupal\genpass\GenpassPasswordGenerator;
@@ -15,7 +17,7 @@ class TestGenpassPasswordGenerator extends GenpassPasswordGenerator {
    * @param int $length
    *   The length of the password which will be generated.
    */
-  public function initCharacterSets(int $length = -1) {
+  public function initCharacterSets(int $length = -1): void {
     // Default parameter needs to be substituted for config but given this will
     // be tested with config value later, it just needs to be accurate enough
     // to work.
@@ -29,7 +31,7 @@ class TestGenpassPasswordGenerator extends GenpassPasswordGenerator {
   /**
    * Clear the internal static cache so module will fall back to backing cache.
    */
-  public function clearInternalStatics() {
+  public function clearInternalStatics(): void {
     $this->allowedChars = NULL;
   }
 

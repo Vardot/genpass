@@ -1,11 +1,11 @@
 services:
 
+  _defaults:
+    autowire: true
+
   # Decorate the decorated genpass password_generator.
   genpass_test.password_generator:
     class: Drupal\genpass_test\TestGenpassPasswordGenerator
     decorates: genpass.password_generator
     arguments:
-      - '@genpass.password_generator.inner'
-      - '@cache.default'
-      - '@config.factory'
-      - '@module_handler'
+      $cache: '@cache.default'

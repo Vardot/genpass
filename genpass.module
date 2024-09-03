@@ -58,7 +58,7 @@ function genpass_help($route_name, RouteMatchInterface $route_match) {
  * @return array|null
  *   The located form item, or NULL if not found.
  */
-function &_genpass_get_form_item(array &$form, array $array_parents) {
+function &_genpass_get_form_item(array &$form, array $array_parents): ?array {
   // As this function returns a reference, what is returned must be a variable.
   $form_item = NULL;
 
@@ -454,7 +454,7 @@ function genpass_genpass_user_forms() {
  *   Array keyed by form_id, with value an array of settings for that form. The
  *   keys are genpass_mode, genpass_admin_mode, and genpass_display.
  */
-function _genpass_get_user_forms($reset = FALSE) {
+function _genpass_get_user_forms(bool $reset = FALSE): array {
   // Static cache moved to hook_form_alter.
   $genpass_user_forms = FALSE;
 
@@ -541,7 +541,7 @@ function _genpass_get_user_forms($reset = FALSE) {
  * @throws \InvalidArgumentException
  *   If the given variable name is not valid.
  */
-function _genpass_valid_intf_value(string $variable, int $value, int $default) {
+function _genpass_valid_intf_value(string $variable, int $value, int $default): int {
   switch ($variable) {
     case 'genpass_mode':
       switch ($value) {
