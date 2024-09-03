@@ -28,6 +28,9 @@ variables:
     # SKIP_CSPELL: '1'
     # _CURL_TEMPLATES_REF: 'main'
 
+    # Set to 0 to opt out testing against the current Drupal core version.
+    OPT_IN_TEST_CURRENT: 1
+
     # Set to '1' to opt in testing against various additional Drupal core versions relative to the current stable version of Drupal.
     OPT_IN_TEST_PREVIOUS_MINOR: '0'
     OPT_IN_TEST_NEXT_MINOR: '1'
@@ -36,3 +39,6 @@ variables:
 
     # Set to 1 to opt in testing against the maximum/latest supported version of PHP for the current stable version of Drupal.
     OPT_IN_TEST_MAX_PHP: '1'
+
+    # Check compatibility with next major Drupal release.
+    RUN_JOB_UPGRADE_STATUS: 1
