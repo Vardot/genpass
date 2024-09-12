@@ -14,9 +14,12 @@ use Drupal\Tests\BrowserTestBase;
 class GenpassFormsTest extends BrowserTestBase {
 
   /**
-   * Modules to install.
-   *
-   * @var array
+   * {@inheritdoc}
+   */
+  protected bool $usesSuperUserAccessPolicy = FALSE;
+
+  /**
+   * {@inheritdoc}
    */
   protected static $modules = [
     'user',
@@ -30,13 +33,11 @@ class GenpassFormsTest extends BrowserTestBase {
   protected $defaultTheme = 'stark';
 
   /**
-   * A user with "administer account settings" .
-   *
-   * And "administer users" permissions.
+   * A user with "administer users" permissions.
    *
    * @var \Drupal\user\UserInterface
    */
-  protected $webUser;
+  protected $adminUser;
 
   /**
    * {@inheritdoc}
@@ -44,15 +45,8 @@ class GenpassFormsTest extends BrowserTestBase {
   protected function setUp(): void {
     parent::setUp();
 
-    $permissions = [
-      'view the administration theme',
-      'administer account settings',
-      'administer users',
-      'administer site configuration',
-    ];
-
-    $this->webUser = $this->drupalCreateUser($permissions);
-    $this->drupalLogin($this->webUser);
+    $this->adminUser = $this->drupalCreateUser(['administer users']);
+    $this->drupalLogin($this->adminUser);
   }
 
   /**

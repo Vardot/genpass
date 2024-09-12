@@ -16,6 +16,19 @@ use Drupal\KernelTests\KernelTestBase;
 class GeneratorTest extends KernelTestBase {
 
   /**
+   * {@inheritdoc}
+   */
+  protected bool $usesSuperUserAccessPolicy = FALSE;
+
+  /**
+   * {@inheritdoc}
+   */
+  protected static $modules = [
+    'user',
+    'genpass',
+  ];
+
+  /**
    * Config factory.
    *
    * @var \Drupal\Core\Config\ConfigFactoryInterface
@@ -57,14 +70,6 @@ class GeneratorTest extends KernelTestBase {
     'upper_letters' => 'ABCDEFGHJKLMNPQRSTUVWXYZ',
     'digits' => '23456789',
     'special' => '!"#$%&\'()*+,-./:;<=>?@[\]^_{}~',
-  ];
-
-  /**
-   * {@inheritdoc}
-   */
-  protected static $modules = [
-    'user',
-    'genpass',
   ];
 
   /**

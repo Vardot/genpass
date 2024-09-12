@@ -15,11 +15,9 @@ use Drupal\KernelTests\KernelTestBase;
 class CharacterSetsTest extends KernelTestBase {
 
   /**
-   * Password generator service.
-   *
-   * @var \Drupal\Core\Password\PasswordGeneratorInterface
+   * {@inheritdoc}
    */
-  protected $passwordGenerator;
+  protected bool $usesSuperUserAccessPolicy = FALSE;
 
   /**
    * {@inheritdoc}
@@ -29,6 +27,13 @@ class CharacterSetsTest extends KernelTestBase {
     'genpass',
     'genpass_test',
   ];
+
+  /**
+   * Password generator service.
+   *
+   * @var \Drupal\Core\Password\PasswordGeneratorInterface
+   */
+  protected $passwordGenerator;
 
   /**
    * {@inheritdoc}

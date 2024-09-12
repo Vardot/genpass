@@ -19,6 +19,11 @@ class PasswordTokenTest extends BrowserTestBase {
   /**
    * {@inheritdoc}
    */
+  protected bool $usesSuperUserAccessPolicy = FALSE;
+
+  /**
+   * {@inheritdoc}
+   */
   protected static $modules = [
     'user',
     'genpass',
@@ -31,7 +36,7 @@ class PasswordTokenTest extends BrowserTestBase {
   protected $defaultTheme = 'stark';
 
   /**
-   * A basic user with "view content" permission.
+   * A basic user with "access content" permission.
    *
    * @var \Drupal\user\UserInterface
    */
@@ -54,13 +59,7 @@ class PasswordTokenTest extends BrowserTestBase {
     $this->passwordGenerator = $this->container->get('password_generator');
 
     // Create normal user.
-    $permissions = [
-      'access content',
-    ];
-    $this->webUser = $this->drupalCreateUser($permissions);
-
-    // Log in as admin.
-    $this->drupalLogin($this->rootUser);
+    $this->webUser = $this->drupalCreateUser(['access content']);
   }
 
   /**

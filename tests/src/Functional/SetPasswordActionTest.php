@@ -14,9 +14,12 @@ use Drupal\Tests\BrowserTestBase;
 class SetPasswordActionTest extends BrowserTestBase {
 
   /**
-   * Modules to install.
-   *
-   * @var array
+   * {@inheritdoc}
+   */
+  protected bool $usesSuperUserAccessPolicy = FALSE;
+
+  /**
+   * {@inheritdoc}
    */
   protected static $modules = [
     'user',
@@ -30,14 +33,7 @@ class SetPasswordActionTest extends BrowserTestBase {
   protected $defaultTheme = 'stark';
 
   /**
-   * A basic user with "view content" permission.
-   *
-   * @var \Drupal\user\UserInterface
-   */
-  protected $webUser;
-
-  /**
-   * An admin user with "administer account settings" and "administer users".
+   * An admin user with "administer users".
    *
    * @var \Drupal\user\UserInterface
    */
@@ -50,18 +46,11 @@ class SetPasswordActionTest extends BrowserTestBase {
     parent::setUp();
 
     // Create administrator user.
-    $permissions = [
-      'view the administration theme',
-      'administer account settings',
-      'administer users',
-    ];
-    $this->adminUser = $this->drupalCreateUser($permissions);
+    $this->adminUser = $this->drupalCreateUser(['administer users']);
 
-    // Create normal user.
-    $permissions = [
-      'access content',
-    ];
-    $this->webUser = $this->drupalCreateUser($permissions);
+    // Create normal user. This user not directly accessed, but does have its
+    // password reset as part of the test.
+    $this->drupalCreateUser();
 
     // Log in as the admin.
     $this->drupalLogin($this->adminUser);

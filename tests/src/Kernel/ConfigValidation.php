@@ -18,18 +18,9 @@ class ConfigValidation extends KernelTestBase {
   use SchemaCheckTrait;
 
   /**
-   * Defines the configuration object factory.
-   *
-   * @var \Drupal\Core\Config\ConfigFactoryInterface
+   * {@inheritdoc}
    */
-  protected $configFactory;
-
-  /**
-   * Manages config schema type plugins.
-   *
-   * @var \Drupal\Core\Config\TypedConfigManagerInterface
-   */
-  protected $typedConfig;
+  protected bool $usesSuperUserAccessPolicy = FALSE;
 
   /**
    * {@inheritdoc}
@@ -44,6 +35,20 @@ class ConfigValidation extends KernelTestBase {
     'system',
     'user',
   ];
+
+  /**
+   * Defines the configuration object factory.
+   *
+   * @var \Drupal\Core\Config\ConfigFactoryInterface
+   */
+  protected $configFactory;
+
+  /**
+   * Manages config schema type plugins.
+   *
+   * @var \Drupal\Core\Config\TypedConfigManagerInterface
+   */
+  protected $typedConfig;
 
   /**
    * {@inheritdoc}

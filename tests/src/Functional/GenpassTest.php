@@ -20,9 +20,12 @@ class GenpassTest extends BrowserTestBase {
   protected $strictConfigSchema = TRUE;
 
   /**
-   * Modules to install.
-   *
-   * @var array
+   * {@inheritdoc}
+   */
+  protected bool $usesSuperUserAccessPolicy = FALSE;
+
+  /**
+   * {@inheritdoc}
    */
   protected static $modules = [
     'user',
@@ -41,7 +44,7 @@ class GenpassTest extends BrowserTestBase {
    *
    * @var \Drupal\user\UserInterface
    */
-  protected $webUser;
+  protected $adminUser;
 
   /**
    * {@inheritdoc}
@@ -49,14 +52,11 @@ class GenpassTest extends BrowserTestBase {
   protected function setUp():void {
     parent::setUp();
 
-    $permissions = [
-      'view the administration theme',
+    $this->adminUser = $this->drupalCreateUser([
       'administer account settings',
       'administer users',
-    ];
-
-    $this->webUser = $this->drupalCreateUser($permissions);
-    $this->drupalLogin($this->webUser);
+    ]);
+    $this->drupalLogin($this->adminUser);
   }
 
   /**
