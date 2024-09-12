@@ -62,7 +62,7 @@ class GenpassTest extends BrowserTestBase {
   /**
    * Test that all the changes to the accounts settings form are reflected.
    */
-  public function testGenpassAdminFormChanges() {
+  public function testGenpassAdminFormChanges(): void {
     $this->drupalGet('admin/config/people/accounts');
     $this->assertSession()->statusCodeEquals(200);
     $this->assertSession()->pageTextContains('Account settings');
@@ -75,15 +75,22 @@ class GenpassTest extends BrowserTestBase {
 
   /**
    * Test Generate Password configs and create users by admin.
+   */
+  public function testGenpassConfigs(): void {
+    foreach (static::configTestsDataProvider() as $case) {
+      $this->doTestGenpassConfigs($case[0], $case[1]);
+    }
+  }
+
+  /**
+   * Test Generate Password configs and create users by admin.
    *
    * @param array $config
    *   Configuration values to set in form prior to submission.
    * @param array $expects
    *   Array of expected and not expected message text to check for.
-   *
-   * @dataProvider configTestsDataProvider
    */
-  public function testGenpassConfigs(array $config, array $expects) {
+  protected function doTestGenpassConfigs(array $config, array $expects): void {
     // Load the accounts page and confirm it works.
     $this->drupalGet('admin/config/people/accounts');
     $this->assertSession()->statusCodeEquals(200);
@@ -102,6 +109,9 @@ class GenpassTest extends BrowserTestBase {
 
   /**
    * Data provider for testGenpassConfigs.
+   *
+   * NB: Each case must overwrite all options of the previous one as these now
+   * use the same instance for each test case.
    *
    * @return \Generator
    *   An array of configuration options to set, and expected page text output.
@@ -158,7 +168,7 @@ class GenpassTest extends BrowserTestBase {
   /**
    * Create a user via admin form and check output says password created.
    */
-  public function testCreateUserByAdmin() {
+  public function testCreateUserByAdmin(): void {
 
     // Create the test_authenticated user.
     $this->drupalGet('admin/people/create');
@@ -177,7 +187,7 @@ class GenpassTest extends BrowserTestBase {
   /**
    * Test Generate Password hide password field functionality.
    */
-  public function testGenpassHidePasswordField() {
+  public function testGenpassHidePasswordField(): void {
 
     // Allow admins to set passwords.
     $this->drupalGet('admin/config/people/accounts');

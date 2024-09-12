@@ -44,8 +44,11 @@ function genpass_test_genpass_character_sets_alter(array &$character_sets) {
  *
  * @param string $mode
  *   The valid mode to change to: default, too_short, not_array.
+ *
+ * @throws \InvalidArgumentException
+ *   In the event that the given parameter is invalid.
  */
-function genpass_test_charset_set_alter_mode(string $mode = 'default') {
+function genpass_test_charset_set_alter_mode(string $mode = 'default'): void {
   // Reset the internal state when changing modes.
   $state = &genpass_test_charset_static_state(TRUE);
 
@@ -68,7 +71,7 @@ function genpass_test_charset_set_alter_mode(string $mode = 'default') {
  * @return int
  *   The number of times charset hook_alter has been called.
  */
-function genpass_test_charset_get_alter_count() {
+function genpass_test_charset_get_alter_count(): int {
   $state = &genpass_test_charset_static_state();
 
   return $state['call_count'];
@@ -83,7 +86,7 @@ function genpass_test_charset_get_alter_count() {
  * @return array
  *   The state array as it exists, or reset to default state (by reference).
  */
-function &genpass_test_charset_static_state(bool $reset = FALSE) {
+function &genpass_test_charset_static_state(bool $reset = FALSE): array {
   static $state = FALSE;
 
   if ($reset || $state == FALSE) {
@@ -174,10 +177,18 @@ function genpass_test_genpass_user_forms_alter(array &$form_ids) {
 /**
  * Set the userform alter mode.
  *
+ * Valid modes are: default, remove_default_notify, remove_default_locations,
+ * remove_default_form, or add_custom_form.
+ *
  * @param string $mode
- *   The valid mode to change to: default, too_short, not_array.
+ *   The valid mode to change to valid modes.
+ *
+ * @throws \Exception
+ *   If the 'not_array' mode is given since this is not implemented.
+ * @throws \InvalidArgumentException
+ *   In the event the given mode is not valid.
  */
-function genpass_test_userform_set_alter_mode(string $mode = 'default') {
+function genpass_test_userform_set_alter_mode(string $mode = 'default'): void {
   // Reset the internal state when changing modes.
   $state = &genpass_test_userform_static_state(TRUE);
 
@@ -210,7 +221,7 @@ function genpass_test_userform_set_alter_mode(string $mode = 'default') {
  * @return int
  *   The number of times userform hook_alter has been called.
  */
-function genpass_test_userform_get_alter_count() {
+function genpass_test_userform_get_alter_count(): int {
   $state = &genpass_test_userform_static_state();
 
   return $state['call_count'];
@@ -225,7 +236,7 @@ function genpass_test_userform_get_alter_count() {
  * @return array
  *   The state array as it exists, or reset to default state (by reference).
  */
-function &genpass_test_userform_static_state(bool $reset = FALSE) {
+function &genpass_test_userform_static_state(bool $reset = FALSE): array {
   static $state = FALSE;
 
   if ($reset || $state == FALSE) {

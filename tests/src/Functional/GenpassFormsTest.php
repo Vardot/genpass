@@ -41,7 +41,7 @@ class GenpassFormsTest extends BrowserTestBase {
   /**
    * {@inheritdoc}
    */
-  protected function setUp():void {
+  protected function setUp(): void {
     parent::setUp();
 
     $permissions = [
@@ -58,7 +58,7 @@ class GenpassFormsTest extends BrowserTestBase {
   /**
    * Test Generate Password alter user forms.
    */
-  public function testGenpassUserForms() {
+  public function testGenpassUserForms(): void {
 
     // Get the normal user creation page and confirm alterations are present.
     $this->drupalGet('admin/people/create');
@@ -83,13 +83,8 @@ class GenpassFormsTest extends BrowserTestBase {
     $this->drupalGet('admin/people/create');
     $this->assertSession()->pageTextNotContains('If left blank, a password will be generated for you.');
     $this->assertSession()->pageTextNotContains('This is recommended when auto-generating the password; otherwise, neither you nor the new user will know the password.');
-  }
 
-  /**
-   * Test a custom added form is altered by Genpass.
-   */
-  public function testGenpassCustomForms() {
-    // drupalGet the custom form pages and make sure they're altered too.
+    // Also test with custom form pages to make sure they're altered too.
     genpass_test_userform_set_alter_mode('default');
     $this->drupalGet('genpass_test/user_hook_forms');
     $this->assertSession()->statusCodeEquals(200);
