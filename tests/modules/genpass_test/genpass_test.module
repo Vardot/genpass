@@ -80,8 +80,8 @@ function genpass_test_charset_get_alter_count() {
  * @param bool $reset
  *   Set to TRUE to reset state to default.
  *
- * @return &array
- *   The state array as it exists, or reset to default state.
+ * @return array
+ *   The state array as it exists, or reset to default state (by reference).
  */
 function &genpass_test_charset_static_state(bool $reset = FALSE) {
   static $state = FALSE;
@@ -222,8 +222,8 @@ function genpass_test_userform_get_alter_count() {
  * @param bool $reset
  *   Set to TRUE to reset state to default.
  *
- * @return &array
- *   The state array as it exists, or reset to default state.
+ * @return array
+ *   The state array as it exists, or reset to default state (by reference).
  */
 function &genpass_test_userform_static_state(bool $reset = FALSE) {
   static $state = FALSE;
