@@ -2,8 +2,8 @@
 
 namespace Drupal\Tests\genpass\Kernel;
 
-use Drupal\genpass\InvalidCharacterSetsException;
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\genpass\InvalidCharacterSetsException;
 
 /**
  * Tests functionality of altering the Character Sets of Genpass passwords.
