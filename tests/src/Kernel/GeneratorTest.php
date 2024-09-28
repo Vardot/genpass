@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\genpass\Kernel;
 
+use Drupal\KernelTests\KernelTestBase;
 use Drupal\genpass\GenpassPasswordGenerator;
 use Drupal\genpass\InvalidCharacterSetsException;
-use Drupal\KernelTests\KernelTestBase;
 
 /**
  * Tests functionality of the Genpass Password Generator.

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\genpass\Functional;
 
-use Drupal\genpass\GenpassInterface;
 use Drupal\Tests\BrowserTestBase;
+use Drupal\genpass\GenpassInterface;
 
 /**
  * Tests functionality of the Generate Password module.

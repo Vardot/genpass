@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Drupal\Tests\genpass\Kernel;
 
 use Drupal\Core\Config\Schema\SchemaCheckTrait;
-use Drupal\genpass\GenpassInterface;
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\genpass\GenpassInterface;
 
 /**
  * Tests the validation constraints on config when called from code/API.
