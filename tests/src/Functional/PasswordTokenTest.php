@@ -9,6 +9,8 @@ use Drupal\user\Entity\User;
 
 /**
  * Tests tokens added by Generate Password.
+ *
+ * @group genpass
  */
 class PasswordTokenTest extends BrowserTestBase {
 
