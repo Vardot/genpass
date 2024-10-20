@@ -401,13 +401,16 @@ function genpass_register_validate($form, FormStateInterface &$form_state) {
     ]);
 
     $genpass_mode = $form_state->getValue('genpass_mode');
+    $genpass_admin_mode = $form_state->getValue('genpass_admin_mode');
 
     // Keep messages as original objects to pass HTML through messenger.
     $messages = [];
 
     // Administrator created the user.
     if (\Drupal::routeMatch()->getRouteName() == 'user.admin_create') {
-      $messages[] = new TranslatableMarkup('Since you did not provide a password, it was generated automatically for this account.');
+      if ($genpass_admin_mode == GenpassInterface::PASSWORD_ADMIN_SHOW) {
+        $messages[] = new TranslatableMarkup('Since you did not provide a password, it was generated automatically for this account.');
+      }
       if ($is_admin_or_both) {
         $messages[] = new TranslatableMarkup('The password is: <strong class="genpass-password nowrap">@password</strong>', ['@password' => $pass]);
       }

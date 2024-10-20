@@ -3,6 +3,7 @@
 namespace Drupal\Tests\genpass\FunctionalJavascript;
 
 use Drupal\Tests\BrowserTestBase;
+use Drupal\genpass\GenpassInterface;
 
 /**
  * Tests functionality of the Generate Password module.
@@ -94,7 +95,11 @@ class GenpassTest extends BrowserTestBase {
     $this->drupalGet('admin/config/people/accounts');
     $this->assertSession()->pageTextContains('Admin password entry');
 
-    $this->getSession()->getPage()->selectFieldOption('genpass_admin_mode', '1');
+    // Allow admins to set password.
+    $this->getSession()->getPage()->selectFieldOption(
+      'genpass_admin_mode',
+      (string) GenpassInterface::PASSWORD_ADMIN_SHOW
+    );
     $this->getSession()->getPage()->pressButton('Save configuration');
 
     $this->assertSession()->pageTextContains('The configuration options have been saved.');
@@ -102,21 +107,53 @@ class GenpassTest extends BrowserTestBase {
     // Create the test_authenticated user.
     $this->drupalGet('admin/people/create');
     $this->assertSession()->pageTextContains('Provide a password for the new account in both fields.');
-
-    // Disallow admins to set passwords.
-    $this->drupalGet('admin/config/people/accounts');
-    $this->getSession()->getPage()->selectFieldOption('genpass_admin_mode', '2');
-    $this->getSession()->getPage()->pressButton('Save configuration');
-    $this->assertSession()->pageTextContains('The configuration options have been saved.');
-
-    // Create the test_authenticated user.
-    $this->drupalGet('admin/people/create');
-    $this->assertSession()->pageTextNotContains('Provide a password for the new account in both fields.');
     $this->getSession()->getPage()->fillField('mail', 'authenticated.test@drupal.org');
     $this->getSession()->getPage()->fillField('Username', 'test_authenticated');
     $this->getSession()->getPage()->pressButton('Create new account');
     $this->assertSession()->pageTextContains('Since you did not provide a password, it was generated automatically for this account.');
     $this->assertSession()->pageTextContains('Created a new user account for test_authenticated. No email has been sent.');
+
+    // Disallow admins to set passwords and not display passwords (default).
+    $this->drupalGet('admin/config/people/accounts');
+    $this->getSession()->getPage()->selectFieldOption(
+      'genpass_admin_mode',
+      (string) GenpassInterface::PASSWORD_ADMIN_HIDE
+    );
+    $this->getSession()->getPage()->selectFieldOption(
+      'genpass_display',
+      (string) GenpassInterface::PASSWORD_DISPLAY_NONE
+    );
+    $this->getSession()->getPage()->pressButton('Save configuration');
+    $this->assertSession()->pageTextContains('The configuration options have been saved.');
+
+    // Create the test_authenticated_two user. As ADMIN_HIDE and DISPLAY_NONE
+    // are set, it will not contain the text "did not provide a password".
+    $this->drupalGet('admin/people/create');
+    $this->assertSession()->pageTextNotContains('Provide a password for the new account in both fields.');
+    $this->getSession()->getPage()->fillField('mail', 'authenticated.test2@drupal.org');
+    $this->getSession()->getPage()->fillField('Username', 'test_authenticated_two');
+    $this->getSession()->getPage()->pressButton('Create new account');
+    $this->assertSession()->pageTextNotContains('Since you did not provide a password, it was generated automatically for this account.');
+    $this->assertSession()->pageTextNotContains('The password is:');
+    $this->assertSession()->pageTextContains('Created a new user account for test_authenticated_two. No email has been sent.');
+
+    // Show passwords to admin.
+    $this->drupalGet('admin/config/people/accounts');
+    $this->getSession()->getPage()->selectFieldOption(
+      'genpass_display',
+      (string) GenpassInterface::PASSWORD_DISPLAY_ADMIN
+    );
+    $this->getSession()->getPage()->pressButton('Save configuration');
+    $this->assertSession()->pageTextContains('The configuration options have been saved.');
+
+    // Repeat, but display the password.
+    $this->drupalGet('admin/people/create');
+    $this->getSession()->getPage()->fillField('mail', 'authenticated.test3@drupal.org');
+    $this->getSession()->getPage()->fillField('Username', 'test_authenticated_three');
+    $this->getSession()->getPage()->pressButton('Create new account');
+    $this->assertSession()->pageTextNotContains('Since you did not provide a password, it was generated automatically for this account.');
+    $this->assertSession()->pageTextContains('The password is:');
+    $this->assertSession()->pageTextContains('Created a new user account for test_authenticated_three. No email has been sent.');
   }
 
 }
