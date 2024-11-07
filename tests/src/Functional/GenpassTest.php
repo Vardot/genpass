@@ -60,20 +60,6 @@ class GenpassTest extends BrowserTestBase {
   }
 
   /**
-   * Test that all the changes to the accounts settings form are reflected.
-   */
-  public function testGenpassAdminFormChanges(): void {
-    $this->drupalGet('admin/config/people/accounts');
-    $this->assertSession()->statusCodeEquals(200);
-    $this->assertSession()->pageTextContains('Account settings');
-    $this->assertSession()->pageTextContains('Generate Password - User Account Registration');
-    $this->assertSession()->pageTextContains('User password entry');
-    $this->assertSession()->pageTextContains('Admin password entry');
-    $this->assertSession()->pageTextContains('Generated password length');
-    $this->assertSession()->pageTextContains('Generated password display');
-  }
-
-  /**
    * Test Generate Password configs and create users by admin.
    */
   public function testGenpassConfigs(): void {
@@ -191,6 +177,7 @@ class GenpassTest extends BrowserTestBase {
 
     // Allow admins to set passwords.
     $this->drupalGet('admin/config/people/accounts');
+    $this->assertSession()->statusCodeEquals(200);
     $this->assertSession()->pageTextContains('Admin password entry');
 
     // Allow admins to set password.
@@ -204,6 +191,7 @@ class GenpassTest extends BrowserTestBase {
 
     // Create the test_authenticated user.
     $this->drupalGet('admin/people/create');
+    $this->assertSession()->statusCodeEquals(200);
     $this->assertSession()->pageTextContains('Provide a password for the new account in both fields.');
     $this->getSession()->getPage()->fillField('mail', 'authenticated.test@drupal.org');
     $this->getSession()->getPage()->fillField('Username', 'test_authenticated');
@@ -213,6 +201,7 @@ class GenpassTest extends BrowserTestBase {
 
     // Disallow admins to set passwords and not display passwords (default).
     $this->drupalGet('admin/config/people/accounts');
+    $this->assertSession()->statusCodeEquals(200);
     $this->getSession()->getPage()->selectFieldOption(
       'genpass_admin_mode',
       (string) GenpassInterface::PASSWORD_ADMIN_HIDE
@@ -227,6 +216,7 @@ class GenpassTest extends BrowserTestBase {
     // Create the test_authenticated_two user. As ADMIN_HIDE and DISPLAY_NONE
     // are set, it will not contain the text "did not provide a password".
     $this->drupalGet('admin/people/create');
+    $this->assertSession()->statusCodeEquals(200);
     $this->assertSession()->pageTextNotContains('Provide a password for the new account in both fields.');
     $this->getSession()->getPage()->fillField('mail', 'authenticated.test2@drupal.org');
     $this->getSession()->getPage()->fillField('Username', 'test_authenticated_two');
@@ -237,6 +227,7 @@ class GenpassTest extends BrowserTestBase {
 
     // Show passwords to admin.
     $this->drupalGet('admin/config/people/accounts');
+    $this->assertSession()->statusCodeEquals(200);
     $this->getSession()->getPage()->selectFieldOption(
       'genpass_display',
       (string) GenpassInterface::PASSWORD_DISPLAY_ADMIN
@@ -246,6 +237,7 @@ class GenpassTest extends BrowserTestBase {
 
     // Repeat, but display the password.
     $this->drupalGet('admin/people/create');
+    $this->assertSession()->statusCodeEquals(200);
     $this->getSession()->getPage()->fillField('mail', 'authenticated.test3@drupal.org');
     $this->getSession()->getPage()->fillField('Username', 'test_authenticated_three');
     $this->getSession()->getPage()->pressButton('Create new account');
