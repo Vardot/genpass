@@ -24,6 +24,7 @@ include:
 # Uncomment the lines below if you want to override any of the variables. The following is just an example.
 ################
 variables:
+  _SHOW_ENVIRONMENT_VARIABLES: 1
   # SKIP_ESLINT: '1'
   # SKIP_CSPELL: '1'
   # _CURL_TEMPLATES_REF: 'main'
@@ -45,6 +46,3 @@ variables:
 
   # Run concurrent phpunit.
   _PHPUNIT_CONCURRENT: 1
-
-  # Show testing environment variables.
-  _SHOW_ENVIRONMENT_VARIABLES: 1
