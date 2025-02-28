@@ -10,7 +10,6 @@ use Drupal\Core\Cache\Cache;
 use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Entity\EntityFormInterface;
 use Drupal\Core\Form\FormStateInterface;
-use Drupal\Core\Render\BubbleableMetadata;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
@@ -35,10 +34,6 @@ function genpass_help($route_name, RouteMatchInterface $route_match) {
       new TranslatableMarkup('Altering Password Character sets'),
       '</h4>', '<p>',
       new TranslatableMarkup('If the GenPass password generator is enabled, the characters used to generate passwords can be altered by a module implementing hook_genpass_character_sets_alter.'),
-      '</p>', '<h4>',
-      new TranslatableMarkup('Token integration'),
-      '</h4>', '<p>',
-      new TranslatableMarkup('Genpass adds back in the tokens [user:password] and [account:password], available in the user notification email template.'),
       '</p>',
     ]);
   }
@@ -601,37 +596,4 @@ function _genpass_valid_intf_value(string $variable, int $value, int $default): 
       // An invalid variable is a fatal developer issue.
       throw new \InvalidArgumentException('Unknown variable: ' . $variable);
   }
-}
-
-/**
- * Implements hook_token_info().
- */
-function genpass_token_info() {
-  $info['tokens']['user']['password'] = [
-    'name' => new TranslatableMarkup('User password'),
-    'description' => new TranslatableMarkup('Provides user password. May be used only during registration.'),
-  ];
-  return $info;
-}
-
-/**
- * Implements hook_tokens().
- */
-function genpass_tokens($type, $tokens, array $data, array $options, BubbleableMetadata $bubbleable_metadata) {
-  $replacements = [];
-
-  foreach ($tokens as $name => $value) {
-    if ($name == 'password' && isset($data['user'])) {
-      if (isset($data['user']->password)) {
-        $replacements['[user:password]'] = $data['user']->password;
-        $replacements['[account:password]'] = $data['user']->password;
-      }
-      else {
-        $replacements['[user:password]'] = new TranslatableMarkup('Your password');
-        $replacements['[account:password]'] = new TranslatableMarkup('Your password');
-      }
-    }
-  }
-
-  return $replacements;
 }
