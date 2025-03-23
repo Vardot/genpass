@@ -16,3 +16,19 @@ services:
     decorates: password_generator
     arguments:
       $cache: '@cache.default'
+
+  # @todo Remove when minimum version is ^11.1, as it will then be automatic.
+  Drupal\genpass\Hook\FormAdminAlter:
+    class: Drupal\genpass\Hook\FormAdminAlter
+
+  # @todo Remove when minimum version is ^11.1, as it will then be automatic.
+  Drupal\genpass\Hook\FormAlter:
+    class: Drupal\genpass\Hook\FormAlter
+
+  # @todo Remove when minimum version is ^11.1, as it will then be automatic.
+  Drupal\genpass\Hook\Help:
+    class: Drupal\genpass\Hook\Help
+
+  # @todo Remove when minimum version is ^11.1, as it will then be automatic.
+  Drupal\genpass\Hook\UserForms:
+    class: Drupal\genpass\Hook\UserForms
