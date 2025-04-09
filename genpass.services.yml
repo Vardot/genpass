@@ -32,3 +32,8 @@ services:
   # @todo Remove when minimum version is ^11.1, as it will then be automatic.
   Drupal\genpass\Hook\UserForms:
     class: Drupal\genpass\Hook\UserForms
+
+# All procedural hooks converted to OOP hooks.
+# @see https://www.drupal.org/node/3490771
+parameters:
+  genpass.hooks_converted: true
