@@ -6,6 +6,7 @@ namespace Drupal\genpass\Hook;
 
 use Drupal\Component\Utility\NestedArray;
 use Drupal\Core\Cache\CacheBackendInterface;
+use Drupal\Core\DependencyInjection\DependencySerializationTrait;
 use Drupal\Core\Entity\EntityFormInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Form\FormStateInterface;
@@ -24,6 +25,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  */
 class FormAlter {
 
+  use DependencySerializationTrait;
   use StringTranslationTrait;
 
   /**

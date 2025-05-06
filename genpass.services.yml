@@ -14,8 +14,6 @@ services:
   genpass.password_generator:
     class: Drupal\genpass\GenpassPasswordGenerator
     decorates: password_generator
-    arguments:
-      $cache: '@cache.default'
 
   # @todo Remove when minimum version is ^11.1, as it will then be automatic.
   Drupal\genpass\Hook\FormAdminAlter:

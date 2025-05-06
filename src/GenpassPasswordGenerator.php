@@ -6,6 +6,7 @@ use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Password\PasswordGeneratorInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Provides the genpass password generator.
@@ -31,6 +32,7 @@ class GenpassPasswordGenerator implements PasswordGeneratorInterface {
    */
   public function __construct(
     protected PasswordGeneratorInterface $corePasswordGenerator,
+    #[Autowire(service: 'cache.default')]
     protected CacheBackendInterface $cache,
     protected ConfigFactoryInterface $configFactory,
     protected ModuleHandlerInterface $moduleHandler,

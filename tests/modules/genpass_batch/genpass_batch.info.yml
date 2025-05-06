@@ -1,0 +1,6 @@
+name: Generate Password batch test
+description: Support module for testing batch jobs on user creation.
+type: module
+package: Testing
+dependencies:
+  - genpass:genpass

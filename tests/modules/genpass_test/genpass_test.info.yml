@@ -3,5 +3,4 @@ description: Support module for Generate Password testing.
 type: module
 package: Testing
 dependencies:
-  - drupal:user
   - genpass:genpass
