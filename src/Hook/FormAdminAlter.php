@@ -31,6 +31,7 @@ class FormAdminAlter {
   /**
    * Alter the config schema to fully validate GenPass settings.
    */
+  // @phpstan-ignore-next-line
   #[Hook('config_schema_info_alter')]
   public function configSchemaAlter(&$definitions): void {
     // Add GenpassMode constraint to verify_mail schema to facilitate interlock.
@@ -41,6 +42,7 @@ class FormAdminAlter {
   /**
    * Admin settings form at admin/config/people/accounts.
    */
+  // @phpstan-ignore-next-line
   #[Hook('form_user_admin_settings_alter')]
   public function adminFormAlter(
     &$form,

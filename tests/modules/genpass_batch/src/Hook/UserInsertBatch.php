@@ -19,6 +19,7 @@ class UserInsertBatch {
   /**
    * Initiate batch job on user insert.
    */
+  // @phpstan-ignore-next-line
   #[Hook('user_insert')]
   public function userInsert(UserInterface $user): void {
     // Testing for genpass issue.

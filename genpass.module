@@ -16,6 +16,7 @@ use Drupal\genpass\Hook\UserForms;
 /**
  * Implements hook_help().
  */
+// @phpstan-ignore-next-line
 #[LegacyHook]
 function genpass_help($route_name, RouteMatchInterface $route_match) {
   // @todo Remove when minimum version is ^11.1 as it will be called directly.
@@ -25,6 +26,7 @@ function genpass_help($route_name, RouteMatchInterface $route_match) {
 /**
  * Implements hook_config_schema_info_alter().
  */
+// @phpstan-ignore-next-line
 #[LegacyHook]
 function genpass_config_schema_info_alter(&$definitions) {
   // @todo Remove when minimum version is ^11.1 as it will be called directly.
@@ -34,6 +36,7 @@ function genpass_config_schema_info_alter(&$definitions) {
 /**
  * Implements hook_rebuild().
  */
+// @phpstan-ignore-next-line
 #[LegacyHook]
 function genpass_rebuild() {
   // @todo Remove when minimum version is ^11.1 as it will be called directly.
@@ -45,6 +48,7 @@ function genpass_rebuild() {
  *
  * User admin settings form at admin/config/people/accounts.
  */
+// @phpstan-ignore-next-line
 #[LegacyHook]
 function genpass_form_user_admin_settings_alter(
   &$form,
@@ -62,6 +66,7 @@ function genpass_form_user_admin_settings_alter(
 /**
  * Implements hook_form_alter().
  */
+// @phpstan-ignore-next-line
 #[LegacyHook]
 function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
   // @todo Remove when minimum version is ^11.1 as it will be called directly.
@@ -75,6 +80,7 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
 /**
  * Implements hook_genpass_user_forms().
  */
+// @phpstan-ignore-next-line
 #[LegacyHook]
 function genpass_genpass_user_forms(): array {
   // @todo Remove when minimum version is ^11.1 as it will be called directly.
