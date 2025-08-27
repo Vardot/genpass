@@ -32,6 +32,8 @@ services:
     class: Drupal\genpass\Hook\UserForms
 
 # All procedural hooks converted to OOP hooks.
-# @see https://www.drupal.org/node/3490771
+# @see https://www.drupal.org/node/3498595
 parameters:
+  genpass.skip_procedural_hook_scan: true
+  # @todo Remove when minimum version is ^11.2.
   genpass.hooks_converted: true
