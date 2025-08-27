@@ -18,6 +18,8 @@ class UserInsertBatch {
 
   /**
    * Initiate batch job on user insert.
+   *
+   * @phpstan-ignore attribute.notFound
    */
   #[Hook('user_insert')]
   public function userInsert(UserInterface $user): void {

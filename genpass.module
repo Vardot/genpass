@@ -15,6 +15,8 @@ use Drupal\genpass\Hook\UserForms;
 
 /**
  * Implements hook_help().
+ *
+ * @phpstan-ignore attribute.notFound
  */
 #[LegacyHook]
 function genpass_help($route_name, RouteMatchInterface $route_match) {
@@ -24,6 +26,8 @@ function genpass_help($route_name, RouteMatchInterface $route_match) {
 
 /**
  * Implements hook_config_schema_info_alter().
+ *
+ * @phpstan-ignore attribute.notFound
  */
 #[LegacyHook]
 function genpass_config_schema_info_alter(&$definitions) {
@@ -33,6 +37,8 @@ function genpass_config_schema_info_alter(&$definitions) {
 
 /**
  * Implements hook_rebuild().
+ *
+ * @phpstan-ignore attribute.notFound
  */
 #[LegacyHook]
 function genpass_rebuild() {
@@ -44,6 +50,8 @@ function genpass_rebuild() {
  * Implements hook_form_FORM_ID_alter().
  *
  * User admin settings form at admin/config/people/accounts.
+ *
+ * @phpstan-ignore attribute.notFound
  */
 #[LegacyHook]
 function genpass_form_user_admin_settings_alter(
@@ -61,6 +69,8 @@ function genpass_form_user_admin_settings_alter(
 
 /**
  * Implements hook_form_alter().
+ *
+ * @phpstan-ignore attribute.notFound
  */
 #[LegacyHook]
 function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
@@ -74,6 +84,8 @@ function genpass_form_alter(&$form, FormStateInterface $form_state, $form_id) {
 
 /**
  * Implements hook_genpass_user_forms().
+ *
+ * @phpstan-ignore attribute.notFound
  */
 #[LegacyHook]
 function genpass_genpass_user_forms(): array {
