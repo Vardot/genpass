@@ -27,8 +27,6 @@ class Help {
 
   /**
    * Provide helpful pointers for admins.
-   *
-   * @phpstan-ignore attribute.notFound
    */
   #[Hook('help')]
   public function help($route_name, RouteMatchInterface $route_match) {

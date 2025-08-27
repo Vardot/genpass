@@ -30,8 +30,6 @@ class FormAdminAlter {
 
   /**
    * Alter the config schema to fully validate GenPass settings.
-   *
-   * @phpstan-ignore attribute.notFound
    */
   #[Hook('config_schema_info_alter')]
   public function configSchemaAlter(&$definitions): void {
@@ -42,8 +40,6 @@ class FormAdminAlter {
 
   /**
    * Admin settings form at admin/config/people/accounts.
-   *
-   * @phpstan-ignore attribute.notFound
    */
   #[Hook('form_user_admin_settings_alter')]
   public function adminFormAlter(

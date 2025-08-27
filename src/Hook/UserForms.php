@@ -22,8 +22,6 @@ class UserForms {
 
   /**
    * Provide the default core user registration settings.
-   *
-   * @phpstan-ignore attribute.notFound
    */
   #[Hook('genpass_user_forms')]
   public function genpassUserForms(): array {
