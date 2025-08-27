@@ -28,7 +28,6 @@ class Help {
   /**
    * Provide helpful pointers for admins.
    */
-  // @phpstan-ignore-next-line
   #[Hook('help')]
   public function help($route_name, RouteMatchInterface $route_match) {
     if ($route_name == 'help.page.genpass') {

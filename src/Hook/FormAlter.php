@@ -54,7 +54,6 @@ class FormAlter {
   /**
    * Alter configured forms to adjust password and notify fields.
    */
-  // @phpstan-ignore-next-line
   #[Hook('form_alter')]
   public function formAlter(
     &$form,
@@ -161,7 +160,6 @@ class FormAlter {
   /**
    * Build the user forms info.
    */
-  // @phpstan-ignore-next-line
   #[Hook('rebuild')]
   public function buildInfo(): array {
 
