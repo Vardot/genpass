@@ -7,12 +7,14 @@ namespace Drupal\Tests\genpass\Kernel;
 use Drupal\Core\Config\Schema\SchemaCheckTrait;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\genpass\GenpassInterface;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the validation constraints on config when called from code/API.
- *
- * @group genpass
  */
+#[Group('genpass')]
+#[RunTestsInSeparateProcesses]
 class ConfigValidation extends KernelTestBase {
 
   use SchemaCheckTrait;
@@ -63,8 +65,8 @@ class ConfigValidation extends KernelTestBase {
     ]);
 
     // Required services.
-    $this->configFactory = $this->container->get('config.factory');
-    $this->typedConfig = $this->container->get('config.typed');
+    $this->configFactory = \Drupal::service('config.factory');
+    $this->typedConfig = \Drupal::service('config.typed');
   }
 
   /**

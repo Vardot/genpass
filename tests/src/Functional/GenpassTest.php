@@ -6,12 +6,14 @@ namespace Drupal\Tests\genpass\Functional;
 
 use Drupal\Tests\BrowserTestBase;
 use Drupal\genpass\GenpassInterface;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests functionality of the Generate Password module.
- *
- * @group genpass
  */
+#[Group('genpass')]
+#[RunTestsInSeparateProcesses]
 class GenpassTest extends BrowserTestBase {
 
   /**

@@ -7,12 +7,14 @@ namespace Drupal\Tests\genpass\Kernel;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\genpass\GenpassPasswordGenerator;
 use Drupal\genpass\InvalidCharacterSetsException;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests functionality of the Genpass Password Generator.
- *
- * @group genpass
  */
+#[Group('genpass')]
+#[RunTestsInSeparateProcesses]
 class GeneratorTest extends KernelTestBase {
 
   /**
@@ -84,8 +86,8 @@ class GeneratorTest extends KernelTestBase {
     ]);
 
     // Required services.
-    $this->passwordGenerator = $this->container->get('password_generator');
-    $this->configFactory = $this->container->get('config.factory');
+    $this->passwordGenerator = \Drupal::service('password_generator');
+    $this->configFactory = \Drupal::service('config.factory');
 
     // Initiate genpassAllowedChars.
     $this->genpassAllowedChars = implode('', $this->genpassCharacterSets);

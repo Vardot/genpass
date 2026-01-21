@@ -15,23 +15,7 @@ services:
     class: Drupal\genpass\GenpassPasswordGenerator
     decorates: password_generator
 
-  # @todo Remove when minimum version is ^11.1, as it will then be automatic.
-  Drupal\genpass\Hook\FormAdminAlter:
-    class: Drupal\genpass\Hook\FormAdminAlter
-
-  # @todo Remove when minimum version is ^11.1, as it will then be automatic.
-  Drupal\genpass\Hook\FormAlter:
-    class: Drupal\genpass\Hook\FormAlter
-
-  # @todo Remove when minimum version is ^11.1, as it will then be automatic.
-  Drupal\genpass\Hook\Help:
-    class: Drupal\genpass\Hook\Help
-
-  # @todo Remove when minimum version is ^11.1, as it will then be automatic.
-  Drupal\genpass\Hook\UserForms:
-    class: Drupal\genpass\Hook\UserForms
-
-# All procedural hooks converted to OOP hooks.
-# @see https://www.drupal.org/node/3490771
+# All procedural hooks converted to OOP hooks. Parameter renamed in D11.2.
+# @see https://www.drupal.org/node/3498595
 parameters:
-  genpass.hooks_converted: true
+  genpass.skip_procedural_hook_scan: true
