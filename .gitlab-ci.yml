@@ -46,13 +46,13 @@ variables:
   OPT_IN_TEST_PREVIOUS_MINOR: 0
   OPT_IN_TEST_NEXT_MINOR: 1
   OPT_IN_TEST_PREVIOUS_MAJOR: 0
-  OPT_IN_TEST_NEXT_MAJOR: 0
+  OPT_IN_TEST_NEXT_MAJOR: 1
 
   # Set to 1 to opt in testing against the maximum/latest supported version of PHP for the current stable version of Drupal.
   OPT_IN_TEST_MAX_PHP: 1
 
   # Check compatibility with next major Drupal release.
-  RUN_JOB_UPGRADE_STATUS: 0
+  RUN_JOB_UPGRADE_STATUS: 1
 
   # Run concurrent phpunit.
   _PHPUNIT_CONCURRENT: 1
