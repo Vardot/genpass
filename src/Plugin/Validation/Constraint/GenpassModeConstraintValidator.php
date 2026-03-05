@@ -79,7 +79,7 @@ class GenpassModeConstraintValidator extends ConstraintValidator implements Cont
       GenpassInterface::PASSWORD_OPTIONAL,
     ]);
     if ($user_email_verification && $user_can_enter_password) {
-      $this->context->addViolation($constraint->incompatibleSettings, [
+      $this->context->addViolation($constraint->message, [
         '%chosen' => ($genpass_mode == GenpassInterface::PASSWORD_REQUIRED)
           ? 'Users must enter a password on registration'
           : 'Users may enter a password on registration',
