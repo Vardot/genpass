@@ -7,6 +7,7 @@ namespace Drupal\Tests\genpass\Kernel;
 use Drupal\Core\Config\Schema\SchemaCheckTrait;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\genpass\GenpassInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -15,7 +16,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  */
 #[Group('genpass')]
 #[RunTestsInSeparateProcesses]
-class ConfigValidation extends KernelTestBase {
+class ConfigValidationTest extends KernelTestBase {
 
   use SchemaCheckTrait;
 
@@ -23,11 +24,6 @@ class ConfigValidation extends KernelTestBase {
    * {@inheritdoc}
    */
   protected bool $usesSuperUserAccessPolicy = FALSE;
-
-  /**
-   * {@inheritdoc}
-   */
-  protected $strictConfigSchema = TRUE;
 
   /**
    * {@inheritdoc}
@@ -56,6 +52,10 @@ class ConfigValidation extends KernelTestBase {
    * {@inheritdoc}
    */
   public function setUp(): void {
+    // Set here before calling parent since we can no longer set the type on
+    // the class property since it changes in Drupal 12 and cannot be ignored.
+    $this->strictConfigSchema = TRUE;
+
     parent::setUp();
 
     // Add config for genpass.
@@ -76,9 +76,8 @@ class ConfigValidation extends KernelTestBase {
    *   Array of config name and keys/value pairs to set and then validate.
    * @param array $expects
    *   Array of expected validation results.
-   *
-   * @dataProvider configUpdateDataProvider
    */
+  #[DataProvider('configUpdateDataProvider')]
   public function testConfigUpdate(array $config, array $expects) {
     // Try updating all of the provided configuration settings.
     foreach ($config as $config_name => $settings) {

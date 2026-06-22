@@ -6,6 +6,7 @@ namespace Drupal\Tests\genpass\Kernel;
 
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\genpass\InvalidCharacterSetsException;
+use Drupal\genpass_test\Hook\GenpassTestHooks;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -38,6 +39,13 @@ class CharacterSetsTest extends KernelTestBase {
   protected $passwordGenerator;
 
   /**
+   * The GenpassTest module Hooks service containing static variables.
+   *
+   * @var \Drupal\genpass_test\Hook\GenpassTestHooks
+   */
+  protected $genpassTestHooks;
+
+  /**
    * {@inheritdoc}
    */
   public function setUp(): void {
@@ -50,6 +58,7 @@ class CharacterSetsTest extends KernelTestBase {
 
     // Required services.
     $this->passwordGenerator = \Drupal::service('password_generator');
+    $this->genpassTestHooks = \Drupal::service(GenpassTestHooks::class);
   }
 
   /**
@@ -66,13 +75,13 @@ class CharacterSetsTest extends KernelTestBase {
     $this->passwordGenerator->generate();
 
     // The alter call should be been made once now.
-    $this->assertEquals(1, genpass_test_charset_get_alter_count());
+    $this->assertEquals(1, $this->genpassTestHooks->getTestCallCount());
 
     // Generate another password, causing initCharacterSets to used cached val.
     $this->passwordGenerator->generate();
 
     // The alter call should be still be one.
-    $this->assertEquals(1, genpass_test_charset_get_alter_count());
+    $this->assertEquals(1, $this->genpassTestHooks->getTestCallCount());
   }
 
   /**
@@ -80,7 +89,7 @@ class CharacterSetsTest extends KernelTestBase {
    */
   public function testGeneratorCharSetsAlterBadArray() {
     // Set alter mode to fail with an exception: not array.
-    genpass_test_charset_set_alter_mode('not_array');
+    $this->genpassTestHooks->setTestCharsetAlterMode('not_array');
 
     // Trigger the call which will result in exception.
     $this->expectException(InvalidCharacterSetsException::class);
@@ -92,7 +101,7 @@ class CharacterSetsTest extends KernelTestBase {
    */
   public function testGeneratorCharSetsAlterShortArray() {
     // Set alter mode to fail with an exception: not array.
-    genpass_test_charset_set_alter_mode('too_short');
+    $this->genpassTestHooks->setTestCharsetAlterMode('too_short');
 
     // Trigger the call which will result in exception.
     $this->expectException(InvalidCharacterSetsException::class);
