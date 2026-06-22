@@ -3,7 +3,11 @@ services:
   _defaults:
     autowire: true
 
-# All procedural hooks converted to OOP hooks. Parameter renamed in D11.2.
-# @see https://www.drupal.org/node/3498595
+  # @todo Remove when minimum version is ^11.1, as it will then be automatic.
+  Drupal\genpass_batch\Hook\UserInsertBatch:
+    class: Drupal\genpass_batch\Hook\UserInsertBatch
+
+# All procedural hooks converted to OOP hooks.
+# @see https://www.drupal.org/node/3490771
 parameters:
-  genpass_batch.skip_procedural_hook_scan: true
+  genpass_batch.hooks_converted: true

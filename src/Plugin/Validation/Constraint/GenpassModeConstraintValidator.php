@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 namespace Drupal\genpass\Plugin\Validation\Constraint;
 
 use Drupal\Core\Config\ConfigFactoryInterface;
@@ -81,7 +79,7 @@ class GenpassModeConstraintValidator extends ConstraintValidator implements Cont
       GenpassInterface::PASSWORD_OPTIONAL,
     ]);
     if ($user_email_verification && $user_can_enter_password) {
-      $this->context->addViolation($constraint->message, [
+      $this->context->addViolation($constraint->incompatibleSettings, [
         '%chosen' => ($genpass_mode == GenpassInterface::PASSWORD_REQUIRED)
           ? 'Users must enter a password on registration'
           : 'Users may enter a password on registration',

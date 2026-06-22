@@ -1,12 +1,9 @@
 <?php
 
-declare(strict_types=1);
-
 namespace Drupal\genpass\Plugin\Validation\Constraint;
 
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Validation\Attribute\Constraint;
-use Symfony\Component\Validator\Attribute\HasNamedArguments;
 use Symfony\Component\Validator\Constraint as SymfonyConstraint;
 
 /**
@@ -24,15 +21,30 @@ use Symfony\Component\Validator\Constraint as SymfonyConstraint;
 class GenpassModeConstraint extends SymfonyConstraint {
 
   /**
+   * Error message when genpass_mode chosen is not compatible with verify_email.
+   *
+   * @var string
+   */
+  public $incompatibleSettings = 'User password entry option %chosen is not available when email verification is enabled.';
+
+  /**
+   * Variable mode to operate this constraint in.
+   *
+   * @var string
+   */
+  public $operationMode = 'genpass_mode';
+
+  /**
    * Constructs a new GenpassModeConstraint object.
    */
-  #[HasNamedArguments]
   public function __construct(
-    public string $message = 'User password entry option %chosen is not available when email verification is enabled.',
-    public string $operationMode = 'genpass_mode',
-    mixed ...$args,
+    array $options,
+    ?array $groups = NULL,
+    mixed $payload = NULL,
   ) {
-    parent::__construct(...$args);
+    $this->operationMode = $options['operationMode'] ?? $this->operationMode;
+
+    parent::__construct([], $groups, $payload);
   }
 
 }

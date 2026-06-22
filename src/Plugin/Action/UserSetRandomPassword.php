@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 namespace Drupal\genpass\Plugin\Action;
 
 use Drupal\Core\Action\ActionBase;
@@ -10,6 +8,7 @@ use Drupal\Core\Password\PasswordGeneratorInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Generate and set new random password for user and display it.
@@ -31,6 +30,23 @@ class UserSetRandomPassword extends ActionBase implements ContainerFactoryPlugin
     protected PasswordGeneratorInterface $passwordGenerator,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(
+    ContainerInterface $container,
+    array $configuration,
+    $plugin_id,
+    $plugin_definition,
+  ) {
+    return new static(
+      $configuration,
+      $plugin_id,
+      $plugin_definition,
+      $container->get('password_generator')
+    );
   }
 
   /**

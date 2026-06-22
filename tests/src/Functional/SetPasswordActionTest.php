@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace Drupal\Tests\genpass\Functional;
 
 use Drupal\Tests\BrowserTestBase;
-use PHPUnit\Framework\Attributes\Group;
-use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests functionality of the UserSetRandomPassword action.
+ *
+ * @group genpass
  */
-#[Group('genpass')]
-#[RunTestsInSeparateProcesses]
 class SetPasswordActionTest extends BrowserTestBase {
 
   /**
