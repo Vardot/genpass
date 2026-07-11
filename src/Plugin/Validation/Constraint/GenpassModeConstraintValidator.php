@@ -34,7 +34,7 @@ class GenpassModeConstraintValidator extends ConstraintValidator implements Cont
   /**
    * {@inheritdoc}
    */
-  public function validate($value, Constraint $constraint): void {
+  public function validate(mixed $value, Constraint $constraint): void {
     switch ($constraint->operationMode) {
       case 'verify_mail':
         $this->storeFormValue($value, $constraint);
