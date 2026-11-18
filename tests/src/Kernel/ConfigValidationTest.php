@@ -13,7 +13,7 @@ use Drupal\genpass\GenpassInterface;
  *
  * @group genpass
  */
-class ConfigValidation extends KernelTestBase {
+class ConfigValidationTest extends KernelTestBase {
 
   use SchemaCheckTrait;
 
