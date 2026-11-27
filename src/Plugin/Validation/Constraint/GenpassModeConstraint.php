@@ -36,15 +36,31 @@ class GenpassModeConstraint extends SymfonyConstraint {
 
   /**
    * Constructs a new GenpassModeConstraint object.
+   *
+   * @param mixed $options
+   *   (optional) The options array, as older Drupal cores pass them.
+   * @param string|null $operationMode
+   *   (optional) The variable mode to operate this constraint in.
+   * @param array|null $groups
+   *   (optional) The validation groups.
+   * @param mixed $payload
+   *   (optional) The domain-specific data.
    */
   public function __construct(
-    array $options,
+    mixed $options = NULL,
+    ?string $operationMode = NULL,
     ?array $groups = NULL,
     mixed $payload = NULL,
   ) {
-    $this->operationMode = $options['operationMode'] ?? $this->operationMode;
+    if (is_array($options)) {
+      $operationMode ??= $options['operationMode'] ?? NULL;
+      $groups ??= $options['groups'] ?? NULL;
+      $payload ??= $options['payload'] ?? NULL;
+    }
+    $this->operationMode = $operationMode ?? $this->operationMode;
 
-    parent::__construct([], $groups, $payload);
+    // Since symfony/validator 7.4 the base class must not evaluate options.
+    parent::__construct(NULL, $groups, $payload);
   }
 
 }

@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Drupal\Tests\genpass\Functional;
 
 use Drupal\Tests\BrowserTestBase;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests functionality of the Generate Password custom forms integration.
  *
  * @group genpass
  */
+#[RunTestsInSeparateProcesses]
 class GenpassFormsTest extends BrowserTestBase {
 
   /**

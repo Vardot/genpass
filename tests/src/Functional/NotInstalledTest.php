@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Drupal\Tests\genpass\Functional;
 
 use Drupal\Tests\BrowserTestBase;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests if Drupal core is working without and with Generate Password installed.
  *
  * @group genpass
  */
+#[RunTestsInSeparateProcesses]
 class NotInstalledTest extends BrowserTestBase {
 
   /**

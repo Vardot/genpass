@@ -7,12 +7,14 @@ namespace Drupal\Tests\genpass\Kernel;
 use Drupal\Core\Config\Schema\SchemaCheckTrait;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\genpass\GenpassInterface;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the validation constraints on config when called from code/API.
  *
  * @group genpass
  */
+#[RunTestsInSeparateProcesses]
 class ConfigValidationTest extends KernelTestBase {
 
   use SchemaCheckTrait;

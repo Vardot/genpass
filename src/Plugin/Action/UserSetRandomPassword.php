@@ -52,10 +52,18 @@ class UserSetRandomPassword extends ActionBase implements ContainerFactoryPlugin
   /**
    * {@inheritdoc}
    */
-  public function execute($account = NULL) {
+  public function execute($object = NULL) {
+    $account = $object;
     if ($account !== FALSE && $account !== NULL) {
       // @see Drupal\user\Plugin\Action\BlockUser as to why original is clone.
-      $account->original = clone $account;
+      // Drupal 11.2 and later set it with setOriginal(); the property is
+      // removed in Drupal 12.
+      if (method_exists($account, 'setOriginal')) {
+        $account->setOriginal(clone $account);
+      }
+      else {
+        $account->original = clone $account;
+      }
       $password = $this->passwordGenerator->generate();
       $account->setPassword($password);
       $account->save();

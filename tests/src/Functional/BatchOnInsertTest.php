@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Drupal\Tests\genpass\Functional;
 
 use Drupal\Tests\BrowserTestBase;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
  * Tests the ajax interaction and helpers in the admin form.
  *
  * @group genpass
  */
+#[RunTestsInSeparateProcesses]
 class BatchOnInsertTest extends BrowserTestBase {
 
   /**

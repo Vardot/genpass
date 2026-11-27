@@ -10,3 +10,8 @@ parameters:
     # @see drupal.org/docs/develop/development-tools/phpstan/handling-unsafe-usage-of-new-static
     # new static() is a best practice in Drupal, so we cannot fix that.
     - "#^Unsafe usage of new static#"
+    # Attributes that only exist on newer cores: Hook and LegacyHook (Drupal 11.1) and RunTestsInSeparateProcesses
+    # (PHPUnit 10). PHP ignores a missing attribute class, so the code still runs on Drupal 10.
+    - '#^Attribute class (Drupal\\Core\\Hook\\Attribute\\(Legacy)?Hook|PHPUnit\\Framework\\Attributes\\RunTestsInSeparateProcesses) does not exist\.$#'
+  # The ignore above only matches on older cores.
+  reportUnmatchedIgnoredErrors: false
