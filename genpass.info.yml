@@ -1,6 +1,6 @@
 name: Generate Password
 description: Generates a decent password when adding a new user.
-core_version_requirement: ^10.3 || ^11
+core_version_requirement: ^10.6 || ^11.4 || ^12
 type: module
 package: Administration
 configure: entity.user.admin_form
